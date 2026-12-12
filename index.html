@@ -207,6 +207,39 @@
   .tabbar a:hover{color:var(--ink);}
   .panel{display:none;} .panel.active{display:block;}
 
+  /* ---- Videos ---- */
+  .vid-intro{background:var(--paper-2);border:2px solid var(--rule);padding:13px 16px;margin-bottom:22px;
+    font-size:15px;color:var(--ink-2);line-height:1.5;}
+  .vid-intro strong{color:var(--ink);}
+  .vid-sess{margin-bottom:34px;}
+  .vid-sess-head{font-family:var(--font-display);font-weight:400;font-size:24px;text-transform:uppercase;
+    letter-spacing:-.01em;margin:0 0 2px 0;}
+  .vid-sess-sub{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+    margin:0 0 12px 0;}
+  .vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;}
+  .vid-card{background:var(--paper-2);border:2px solid var(--rule);display:flex;flex-direction:column;min-width:0;}
+  .vid-frame{position:relative;aspect-ratio:16/9;background:var(--sea);border-bottom:2px solid var(--rule);}
+  .vid-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .vid-play{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}
+  .vid-play img{width:100%;height:100%;object-fit:cover;display:block;}
+  .vid-play::after{content:"";position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;
+    background:var(--blue-bright);border:2px solid #fff;border-radius:50%;}
+  .vid-play::before{content:"";position:absolute;left:50%;top:50%;z-index:1;margin:-11px 0 0 -6px;
+    border-left:20px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;}
+  .vid-play:hover::after{background:var(--blue);}
+  .vid-play:focus-visible{outline:3px solid var(--blue-bright);outline-offset:-3px;}
+  .vid-len{position:absolute;right:8px;bottom:8px;z-index:1;background:rgba(0,0,0,.72);color:#fff;
+    font-size:11px;font-weight:600;letter-spacing:.08em;padding:2px 7px;}
+  .vid-soon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bdd8f2;
+    font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;}
+  .vid-body{padding:12px 15px 14px;}
+  .vid-title{font-weight:600;font-size:17px;line-height:1.25;margin:0 0 5px 0;color:var(--ink);}
+  .vid-desc{font-size:14px;color:var(--ink-2);line-height:1.45;margin:0;}
+  .vid-yt{display:inline-block;margin-top:9px;font-size:10px;font-weight:600;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--blue);text-decoration:none;}
+  .vid-yt:hover{text-decoration:underline;}
+  .vid-card[hidden],.vid-sess[hidden]{display:none;}
+
   /* ---- Contractors / Vendors ---- */
   .vnd-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
     flex-wrap:wrap;gap:12px;}
@@ -418,6 +451,7 @@
   <button type="button" data-tab="floor">Floor Time</button>
   <button type="button" data-tab="showing">Showing Agents</button>
   <a href="open-houses.html">Open Houses</a>
+  <button type="button" data-tab="videos">Videos</button>
   <button type="button" data-tab="vendors">Contractors / Vendors</button>
 </nav>
 
@@ -507,6 +541,20 @@
   </div>
   <div class="sa-count" id="sa-count"></div>
   <div class="sa-grid" id="sa-grid"></div>
+</section>
+<section class="panel" id="panel-videos">
+  <div class="vnd-toolbar">
+    <h3>Watch and Learn</h3>
+    <div class="vnd-controls">
+      <input type="search" id="vid-q" placeholder="CMA, Business Tracker&hellip;" aria-label="Search videos">
+      <span class="vnd-count" id="vid-count"></span>
+    </div>
+  </div>
+  <div class="vid-intro">
+    <strong>Short how-to clips from our Home trainings and sales meetings.</strong>
+    Two to seven minutes each. Hit play right here, or open it on YouTube to share.
+  </div>
+  <div id="vid-list"></div>
 </section>
 <section class="panel" id="panel-vendors">
   <div class="vnd-toolbar">
@@ -1310,7 +1358,8 @@
     calendar:'No login needed. Tap any day (Month view) or scroll (List view) to see details and join links.',
     floor:'Shifts save to the office floor time sheet, so everyone sees the same planner.',
     showing:'Agents on this list volunteered. Work out the details directly with them.',
-    vendors:'Recommended by North Hills agents to each other. Email Dana to add one.'
+    vendors:'Recommended by North Hills agents to each other. Email Dana to add one.',
+    videos:'New clips land here after each Thursday training and sales meeting.'
   };
   var tabs=document.querySelectorAll('.tabbar button');
   Array.prototype.forEach.call(tabs,function(b){
@@ -1326,6 +1375,58 @@
       var foot=document.getElementById('app-footer');
       if(foot) foot.textContent=FOOTER_TEXT[which]||'';
     });
+  });
+  if(location.hash==='#videos'){
+    var vb=document.querySelector('.tabbar button[data-tab="videos"]'); if(vb) vb.click();
+  }
+})();
+
+(function(){
+  "use strict";
+  var VIDS=[{"s":"dec03","n":1,"t":"Add tasks by voice","l":"2:10","d":"Open the AI Assistant on the Home app, say a reminder out loud, and it turns into a task on your list.","id":"dol0Wnke7xI"},{"s":"dec03","n":2,"t":"AI Assistant, routines and daily briefing","l":"2:01","d":"Start a new chat, switch to full screen, find the prompt library and routines, and ask Home for your daily briefing.","id":"IiNdK97CMkY"},{"s":"dec03","n":3,"t":"See who opens your bulk emails","l":"1:37","d":"See who opened, clicked and replied to your bulk email so you know exactly who to call next.","id":"jxi75vXx4xo"},{"s":"dec03","n":4,"t":"Send sellers a listing Insights report","l":"3:14","d":"Show sellers how many people are viewing their listing and on which sites, then email the report or schedule it weekly.","id":"ZyLbnUbd_tY"},{"s":"dec03","n":5,"t":"Adding a contact","l":"3:49","d":"Add a new contact step by step: status, groups, tags, home address, important dates and lead source.","id":"R2Lx5PjXV6k"},{"s":"dec03","n":6,"t":"Household, referrals, social and notes","l":"2:33","d":"Add household members, who referred them, their social profiles and notes so you never forget a conversation.","id":"VDUcFzn9s5s"},{"s":"dec03","n":7,"t":"Business Tracker pipeline","l":"2:11","d":"Put a client in Business Tracker and move them through your pipeline from first contact to closed.","id":"pUPvQoXQJMM"},{"s":"dec03","n":8,"t":"Draw a search area for a collection","l":"2:50","d":"Draw your buyer's search area on the map, exclude the city of Pittsburgh with one filter, and switch to photo view.","id":"pb3JSFoJymI"},{"s":"dec10","n":1,"t":"Add a seller contact and their home","l":"3:34","d":"Add a new seller in Contacts: status, groups, tags, their property and home anniversary so you know when to reach out.","id":""},{"s":"dec10","n":2,"t":"Property details and the RPR report","l":"1:56","d":"Open your seller's property to see its history, public records and a one-click RPR property report you can text to them.","id":""},{"s":"dec10","n":3,"t":"Price a listing with Buyer Demand","l":"5:22","d":"See how many active buyers match your listing at each price point and which agents have them, so you can price it right and call those agents.","id":""},{"s":"dec10","n":4,"t":"Show sellers their Listing Insights","l":"3:09","d":"See how many people viewed your listing, on which sites, and how the trend is moving. Great backup for a price conversation.","id":""},{"s":"dec10","n":5,"t":"Run a digital ad for a listing","l":"2:22","d":"Build a Facebook, Instagram and Google ad for a listing, pick your audience and zip codes, and set a budget in a few clicks.","id":""},{"s":"dec10","n":6,"t":"Make social posts for a listing","l":"2:54","d":"Turn a listing into a social post using ready-made templates for coming soon, just listed and open houses, plus how this fits with Listing Concierge.","id":""},{"s":"dec10","n":7,"t":"Share the Insights report with your seller","l":"1:32","d":"Send sellers their Insights report through the client dashboard, by email, as a PDF, or on a weekly schedule.","id":""},{"s":"dec10","n":8,"t":"Post a private exclusive or coming soon","l":"5:22","d":"Create a private exclusive or coming soon listing: address privacy, listed by Coldwell Banker, login settings, dates and commission.","id":""},{"s":"dec10","n":9,"t":"Finish and publish your private exclusive","l":"6:27","d":"Fill in price, taxes, square footage and features, write the description with AI, add photos and publish it.","id":""},{"s":"dec10","n":10,"t":"Find homeowners Likely to Sell","l":"2:24","d":"Ask the AI Assistant who in your database is likely to sell, then have it draft a personal text and CMA for them.","id":""},{"s":"dec10","n":11,"t":"Add a seller to Business Tracker","l":"2:03","d":"Put your seller into Business Tracker and move them through your pipeline from nurturing to listed.","id":""},{"s":"dec10","n":12,"t":"Build a CMA: set up your search","l":"5:27","d":"Start a CMA from Workspace, switch your search to the West Penn MLS filters, and set price, beds and area.","id":""},{"s":"dec10","n":13,"t":"Build a CMA: pick comps and share it","l":"6:16","d":"Hand-pick your comps, set a price range, publish the CMA and show sellers kitchens and baths side by side.","id":""},{"s":"dec10","n":14,"t":"Add CMA comps by MLS number","l":"1:13","d":"Already pulled comps in Matrix? Paste the MLS numbers straight into your CMA.","id":""},{"s":"dec10","n":15,"t":"Build the 12-minute listing presentation","l":"7:30","d":"Find the 12-Minute Pittsburgh template, cut the pages you don't need, polish your bio with AI and save your own versions.","id":""},{"s":"dec10","n":16,"t":"Add the CB Curated marketing disclosure","l":"3:13","d":"Find Files in Business Tracker, add the CB Curated three-phase marketing disclosure and send it for eSign.","id":""},{"s":"dec08","n":1,"t":"Why I put a home warranty on every deal","l":"1:43","d":"Real stories of furnaces, fridges and a $125 garage door fix. Why a home warranty protects your buyers and your relationship.","id":"i-V1kSq5Kjo"},{"s":"dec08","n":2,"t":"Zillow password reset scam: don't click the email","l":"0:42","d":"Fake Zillow reset emails are going around. Go to Zillow directly, change your password and turn on two-factor.","id":""},{"s":"dec08","n":3,"t":"The 2027 Agent Marketing Plan in Home","l":"2:00","d":"Copy the ready-made 2027 marketing plan in Home, see the 20 step-by-step actions, and book a free 1:1 with marketing.","id":""},{"s":"dec08","n":4,"t":"Pittsburgh market update, December 2026","l":"2:07","d":"New listings up 16%, inventory up 15%, pendings down 12%, prices up 4.5%. What it means and how to talk to buyers right now.","id":""},{"s":"dec08","n":5,"t":"Price it right with CB Curated's three phases","l":"3:59","d":"Seller wants $400K on a $350K house? Use private exclusive, coming soon and MLS as built-in price steps, every two weeks.","id":""},{"s":"dec08","n":6,"t":"Pendings are soft, inventory is building, prices are local","l":"2:03","d":"National vs Pittsburgh numbers, why buyers have room to negotiate, and why you should pull local data before every appointment.","id":""},{"s":"dec08","n":7,"t":"Get holiday card addresses, then send CMAs","l":"1:18","d":"Ask your whole sphere for their address, load it into Home, check Likely to Sell, and send a CMA before Jan 1.","id":""},{"s":"dec08","n":8,"t":"Spring and stale listings: go private exclusive now","l":"4:41","d":"Start spring sellers as CB Curated in December, pull stale listings off the MLS, the paperwork to do it, and the 93.4% stat.","id":""},{"s":"dec08","n":9,"t":"Bring your paused buyers back","l":"1:02","d":"Inventory is up and winter buyers face the least competition. Get every buyer off MLS search and onto a Home collection.","id":""},{"s":"dec08","n":10,"t":"New in Home: AI routines, account switcher, marketing center","l":"1:46","d":"Schedule AI Assistant routines, show clients their portal with the account switcher, and grab new marketing center templates.","id":""},{"s":"dec08","n":11,"t":"Listing Concierge client report","l":"2:12","d":"Send sellers one link that shows every photo, website, YouTube ad and print piece you did to market their home.","id":""}];
+  var SESS=[
+    ["dec10","Home Training: Seller Side","Dec 10, 2026"],
+    ["dec08","North Hills Sales Meeting","Dec 8, 2026"],
+    ["dec03","Home Training: Buyer Side","Dec 3, 2026"]
+  ];
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function card(v){
+    var id=encodeURIComponent(v.id);
+    var frame=v.id
+      ? '<button type="button" class="vid-play" data-yt="'+id+'" aria-label="Play '+esc(v.t)+'"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg"></button><span class="vid-len">'+esc(v.l)+'</span>'
+      : '<span class="vid-soon">Coming soon</span><span class="vid-len">'+esc(v.l)+'</span>';
+    return '<article class="vid-card" data-q="'+esc((v.t+' '+v.d).toLowerCase())+'">'+
+      '<div class="vid-frame">'+frame+'</div>'+
+      '<div class="vid-body"><h4 class="vid-title">'+esc(v.t)+'</h4><p class="vid-desc">'+esc(v.d)+'</p>'+
+      (v.id?'<a class="vid-yt" href="https://youtu.be/'+id+'" target="_blank" rel="noopener">Open on YouTube</a>':'')+
+      '</div></article>';
+  }
+  var list=document.getElementById('vid-list');
+  if(!list) return;
+  // Sessions with the most clips ready to watch go first; ties keep newest first.
+  function share(k){var all=VIDS.filter(function(v){return v.s===k;});return all.filter(function(v){return v.id;}).length/all.length;}
+  SESS.sort(function(a,b){return share(b[0])-share(a[0]);});
+  list.innerHTML=SESS.map(function(s){
+    var vs=VIDS.filter(function(v){return v.s===s[0];});
+    return '<section class="vid-sess"><h3 class="vid-sess-head">'+s[1]+'</h3><p class="vid-sess-sub">'+s[2]+' &middot; '+vs.length+' clips</p><div class="vid-grid">'+vs.map(card).join('')+'</div></section>';
+  }).join('');
+  var live=VIDS.filter(function(v){return v.id;}).length;
+  var count=document.getElementById('vid-count');
+  if(count) count.textContent=live+' of '+VIDS.length+' live';
+  list.addEventListener('click',function(e){
+    var b=e.target.closest('.vid-play'); if(!b) return;
+    var f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/'+b.getAttribute('data-yt')+'?autoplay=1&rel=0';
+    f.title=b.getAttribute('aria-label');
+    f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen=true;
+    b.parentNode.replaceChild(f,b);
+  });
+  var q=document.getElementById('vid-q');
+  if(q) q.addEventListener('input',function(){
+    var t=q.value.trim().toLowerCase();
+    Array.prototype.forEach.call(list.querySelectorAll('.vid-card'),function(c){c.hidden=!!t&&c.getAttribute('data-q').indexOf(t)<0;});
+    Array.prototype.forEach.call(list.querySelectorAll('.vid-sess'),function(s){s.hidden=!s.querySelector('.vid-card:not([hidden])');});
   });
 })();
 
