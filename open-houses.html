@@ -11,8 +11,8 @@
 <style>
   /* ---- Tokens: copied verbatim from the live office calendar ---- */
   :root{
-    --blue:#2a6fb8; --blue-bright:#418FDE; --blue-soft:#bdd8f2; --sea:#0d2b4e; --gold:#9a6f08; --teal:#0F6F62;
-    --ink:#131517; --ink-2:#4c535b; --ink-3:#858c95;
+    --blue:#012169; --blue-bright:#012169; --blue-soft:#bdd8f2; --slate:#334155; --sea:#0d2b4e; --gold:#9a6f08;
+    --ink:#131517; --ink-2:#4c535b; --ink-3:#596068;
     --paper:#f5f6f8; --paper-2:#ffffff; --paper-3:#e8ebef;
     --rule:#131517; --hair:#ccd2d9; --onink:#ffffff;
     --error:#B3261E; --error-bg:#FCEBEA; --error-line:#E8B9B5;
@@ -21,13 +21,13 @@
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --blue:#6fb0f0; --blue-bright:#8cc4f8; --blue-soft:#1d4568; --sea:#2f6094; --gold:#d9a827; --teal:#2f9d8d;
+      --blue:#6fb0f0; --blue-bright:#012169; --blue-soft:#1d4568; --slate:#64748b; --sea:#2f6094; --gold:#d9a827;
       --ink:#e9edf2; --ink-2:#a8b1bb; --ink-3:#7a828c; --paper:#0f1216; --paper-2:#171b21; --paper-3:#1f242b;
       --rule:#e9edf2; --hair:#2d333b; --onink:#0f1216; --error:#ff9c95; --error-bg:#3a1d1b; --error-line:#7a3b36;
     }
   }
   :root[data-theme="dark"]{
-    --blue:#6fb0f0; --blue-bright:#8cc4f8; --blue-soft:#1d4568; --sea:#2f6094; --gold:#d9a827; --teal:#2f9d8d;
+    --blue:#6fb0f0; --blue-bright:#012169; --blue-soft:#1d4568; --slate:#64748b; --sea:#2f6094; --gold:#d9a827;
     --ink:#e9edf2; --ink-2:#a8b1bb; --ink-3:#7a828c; --paper:#0f1216; --paper-2:#171b21; --paper-3:#1f242b;
     --rule:#e9edf2; --hair:#2d333b; --onink:#0f1216; --error:#ff9c95; --error-bg:#3a1d1b; --error-line:#7a3b36;
   }
@@ -132,7 +132,7 @@
   /* ---- Request cards (showing-agents style) ---- */
   .sa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;}
   .sa-card{background:var(--paper-2);border:2px solid var(--rule);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;}
-  .sa-card.mine{border-left:6px solid var(--teal);}
+  .sa-card.mine{border-left:6px solid var(--blue);}
   .sa-name{font-family:var(--font-display);font-weight:400;font-size:21px;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);}
   .sa-slots{display:flex;gap:6px;flex-wrap:wrap;}
   .sa-area{display:inline-flex;align-items:center;font-size:10px;font-weight:600;letter-spacing:.14em;
@@ -547,7 +547,7 @@
       <div class="oh-photo${o.photo ? '' : ' none'}">${o.photo ? `<img src="${esc(o.photo)}" alt="Photo of ${esc(o.address)}" loading="lazy">` : ''}</div>
       <div class="agenda-main">
         <div class="agenda-title">${esc(o.address)}</div>
-        <div class="agenda-meta"><span class="cat-tag" style="background:${color}">${tag}</span>${mineList ? '<span class="cat-tag" style="background:var(--teal)">Your listing</span>' : ''}${when}</div>
+        <div class="agenda-meta"><span class="cat-tag" style="background:${color}">${tag}</span>${mineList ? '<span class="cat-tag" style="background:var(--blue)">Your listing</span>' : ''}${when}</div>
         ${person('Listed by', o.agent)}
         ${o.claimedBy ? person('Sitting:', o.claimedBy) : ''}
         <div class="oh-actions">${actions.join('')}</div>
