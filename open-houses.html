@@ -3,454 +3,727 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>North Hills Agent Hub — Open Houses</title>
+<title>Coldwell Banker Realty North Hills | Open Houses Map</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-  /* ---- Tokens: copied verbatim from the live office calendar ---- */
   :root{
-    --blue:#2a6fb8; --blue-bright:#418FDE; --blue-soft:#bdd8f2; --sea:#0d2b4e; --gold:#9a6f08; --teal:#0F6F62;
-    --ink:#131517; --ink-2:#4c535b; --ink-3:#858c95;
-    --paper:#f5f6f8; --paper-2:#ffffff; --paper-3:#e8ebef;
-    --rule:#131517; --hair:#ccd2d9; --onink:#ffffff;
-    --error:#B3261E; --error-bg:#FCEBEA; --error-line:#E8B9B5;
-    --font-display:"Anton","Arial Black",system-ui,sans-serif;
-    --font-body:"Work Sans","Segoe UI",system-ui,sans-serif;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --blue:#6fb0f0; --blue-bright:#8cc4f8; --blue-soft:#1d4568; --sea:#2f6094; --gold:#d9a827; --teal:#2f9d8d;
-      --ink:#e9edf2; --ink-2:#a8b1bb; --ink-3:#7a828c; --paper:#0f1216; --paper-2:#171b21; --paper-3:#1f242b;
-      --rule:#e9edf2; --hair:#2d333b; --onink:#0f1216; --error:#ff9c95; --error-bg:#3a1d1b; --error-line:#7a3b36;
-    }
-  }
-  :root[data-theme="dark"]{
-    --blue:#6fb0f0; --blue-bright:#8cc4f8; --blue-soft:#1d4568; --sea:#2f6094; --gold:#d9a827; --teal:#2f9d8d;
-    --ink:#e9edf2; --ink-2:#a8b1bb; --ink-3:#7a828c; --paper:#0f1216; --paper-2:#171b21; --paper-3:#1f242b;
-    --rule:#e9edf2; --hair:#2d333b; --onink:#0f1216; --error:#ff9c95; --error-bg:#3a1d1b; --error-line:#7a3b36;
+    --cb-blue:#012169;
+    --cb-active:#0064E5;
+    --cb-tint:#F2F6FC;
+    --cb-border-tint:#D6E2F5;
+    --ink:#171717;
+    --muted:#6C6C6C;
+    --white:#FFFFFF;
+    --surface:#FAFAFA;
+    --pill-bg:#F4F4F4;
+    --border:#DADADA;
+    --hair:#E5E7EB;
+    --error:#B3261E;
+    --error-bg:#FCEBEA;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
   *{box-sizing:border-box;}
   [hidden]{display:none!important;}
-  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);
-    font-family:var(--font-body);font-weight:300;font-variant-numeric:tabular-nums;}
-  body{min-height:100vh;font-size:15px;line-height:1.5;}
+  html,body{margin:0;padding:0;background:var(--white);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;}
+  body{min-height:100vh;display:flex;flex-direction:column;}
 
-  header.app-header{background:var(--paper);color:var(--ink);padding:26px 20px 12px;max-width:1060px;margin:0 auto;
-    border-bottom:5px solid var(--rule);display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;}
-  .brand-block{line-height:1;}
-  .brand-title{font-family:var(--font-display);font-weight:400;font-size:clamp(34px,7vw,68px);line-height:.86;
-    text-transform:uppercase;letter-spacing:-.02em;}
-  .brand-title .r{color:var(--blue-bright);}
-  .brand-sub{font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3);margin-top:8px;}
-  .mock-pill{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--onink);
-    background:var(--gold);padding:5px 10px;margin-bottom:4px;white-space:nowrap;}
-
-  main{max-width:1060px;margin:0 auto;padding:20px;}
-
-  button{font-family:var(--font-body);cursor:pointer;border:2px solid var(--rule);background:var(--paper-2);
-    color:var(--ink);font-size:14px;padding:8px 14px;transition:background .12s,color .12s,border-color .12s;}
-  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px;}
-  .btn-sm{padding:7px 13px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;}
-  .btn-secondary:hover{background:var(--blue-bright);border-color:var(--blue-bright);color:var(--onink);}
-  .btn-primary{background:var(--blue-bright);border-color:var(--blue-bright);color:var(--onink);}
-  .btn-primary:hover{background:var(--blue);border-color:var(--blue);}
-  .linkish{border:none;background:none;color:var(--blue);text-decoration:underline;padding:0;font-size:12px;font-weight:500;}
-
-  .tabbar{max-width:1060px;margin:16px auto 0;padding:0 20px;display:flex;flex-wrap:wrap;}
-  .tabbar a,.tabbar span{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;
-    background:var(--paper-2);color:var(--ink-3);border:2px solid var(--rule);border-right-width:0;padding:11px 20px;}
-  .tabbar > :last-child{border-right-width:2px;}
-  .tabbar a:hover{color:var(--ink);}
-  .tabbar .active{background:var(--blue-bright);color:var(--onink);}
-
-  .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
-  .month-nav{display:flex;align-items:center;gap:12px;}
-  .month-label{font-family:var(--font-display);font-weight:400;font-size:27px;text-transform:uppercase;letter-spacing:-.01em;}
-  .nav-arrow{background:var(--paper-2);border:2px solid var(--rule);color:var(--ink);width:40px;height:40px;
-    font-size:17px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;}
-  .nav-arrow:hover{background:var(--blue-bright);border-color:var(--blue-bright);color:var(--onink);}
-  .toolbar-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-  .oh-me{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
-    display:flex;gap:8px;align-items:baseline;}
-  .oh-me strong{font-family:var(--font-display);font-weight:400;font-size:19px;letter-spacing:-.01em;color:var(--ink);}
-
-  .view-toggle{display:flex;border:2px solid var(--rule);background:var(--paper-2);}
-  .view-toggle button{border:none;border-right:2px solid var(--rule);background:none;color:var(--ink-3);
-    padding:7px 15px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;}
-  .view-toggle button:last-child{border-right:none;}
-  .view-toggle button.active{background:var(--blue-bright);color:var(--onink);}
-
-  /* ---- Section heads ---- */
-  .oh-section{margin-bottom:38px;}
-  .oh-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
-    border-bottom:5px solid var(--rule);padding-bottom:8px;margin-bottom:14px;}
-  .oh-head h2{font-family:var(--font-display);font-weight:400;font-size:clamp(26px,4.4vw,36px);line-height:1;
-    text-transform:uppercase;letter-spacing:-.01em;margin:0;}
-  .oh-head h2 .n{color:var(--blue-bright);margin-right:10px;}
-  .sa-intro{background:var(--paper-2);border:2px solid var(--rule);border-left:6px solid var(--gold);
-    padding:15px 17px;margin-bottom:16px;font-size:14px;line-height:1.55;color:var(--ink-2);max-width:70ch;}
-  .sa-intro strong{font-family:var(--font-display);font-weight:400;font-size:20px;text-transform:uppercase;
-    letter-spacing:-.01em;color:var(--ink);}
-  .oh-sub{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;}
-  .sa-count{font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase;}
-
-  /* ---- Opportunity cards (agenda style + photo) ---- */
-  .agenda-day{margin-bottom:20px;}
-  .agenda-day-header{font-family:var(--font-display);font-weight:400;font-size:20px;letter-spacing:-.01em;
-    text-transform:uppercase;color:var(--ink);margin:0 0 8px 0;padding-bottom:6px;border-bottom:2px solid var(--rule);}
-  .agenda-day.is-today .agenda-day-header{color:var(--blue-bright);}
-  .oh-card{background:var(--paper-2);border:2px solid var(--rule);padding:13px 15px;margin-bottom:10px;
-    display:flex;gap:13px;align-items:flex-start;}
-  .agenda-bar{width:5px;align-self:stretch;flex-shrink:0;}
-  .oh-photo{width:150px;height:104px;flex-shrink:0;background:var(--paper-3);border:2px solid var(--rule);
-    overflow:hidden;position:relative;}
-  .oh-photo img{width:100%;height:100%;object-fit:cover;display:block;}
-  .oh-photo.none::after{content:"No photo";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);}
-  .agenda-main{flex:1;min-width:0;}
-  .agenda-title{font-weight:600;font-size:17px;line-height:1.25;margin:0 0 5px 0;word-break:break-word;}
-  .agenda-meta{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
-    display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
-  .cat-tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#fff;padding:3px 8px;}
-  .oh-people{font-size:13.5px;color:var(--ink-2);margin:7px 0 0;line-height:1.5;}
-  .oh-people b{color:var(--ink);font-weight:600;}
-  .oh-people a{color:var(--blue);text-decoration:none;}
-  .oh-people a:hover{text-decoration:underline;}
-  .oh-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;}
-  .event-link-btn{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--onink);background:var(--blue-bright);border:2px solid var(--blue-bright);text-decoration:none;padding:7px 13px;}
-  .event-link-btn:hover{background:var(--blue);border-color:var(--blue);}
-  .vnd-link{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-    text-decoration:none;padding:7px 13px;border:2px solid var(--rule);background:var(--paper-2);color:var(--ink-2);}
-  .vnd-link:hover{background:var(--blue-bright);border-color:var(--blue-bright);color:var(--onink);}
-  .oh-card.past{opacity:.5;}
-  .agenda-empty{color:var(--ink-3);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
-    text-align:center;padding:40px 10px;background:var(--paper-2);border:2px solid var(--rule);}
-
-  /* ---- Request cards (showing-agents style) ---- */
-  .sa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;}
-  .sa-card{background:var(--paper-2);border:2px solid var(--rule);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;}
-  .sa-card.mine{border-left:6px solid var(--teal);}
-  .sa-name{font-family:var(--font-display);font-weight:400;font-size:21px;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);}
-  .sa-slots{display:flex;gap:6px;flex-wrap:wrap;}
-  .sa-area{display:inline-flex;align-items:center;font-size:10px;font-weight:600;letter-spacing:.14em;
-    text-transform:uppercase;color:#fff;background:var(--blue);padding:4px 10px;line-height:1.35;}
-  .sa-links{display:flex;flex-direction:column;gap:4px;margin-top:2px;}
-  .sa-links a{font-size:13px;color:var(--blue);text-decoration:none;word-break:break-all;}
-  .sa-links a:hover{text-decoration:underline;}
-
-  /* ---- Modal + forms ---- */
-  .overlay{position:fixed;inset:0;background:rgba(10,14,22,.55);display:none;align-items:flex-start;
-    justify-content:center;padding:24px 16px;z-index:100;overflow-y:auto;}
-  .overlay.open{display:flex;}
-  .modal{background:var(--paper-2);border:2px solid var(--rule);width:100%;max-width:580px;margin-top:24px;
-    box-shadow:14px 14px 0 rgba(19,21,23,.14);}
-  .modal-header{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:2px solid var(--rule);}
-  .modal-header h2{font-family:var(--font-display);font-weight:400;font-size:24px;text-transform:uppercase;letter-spacing:-.01em;margin:0;}
-  .modal-close{background:none;border:none;font-size:22px;color:var(--ink-3);padding:2px 8px;}
-  .modal-close:hover{color:var(--ink);}
-  .modal-body{padding:16px 20px 20px;}
-  .modal-body p{margin:0 0 14px;font-size:14px;color:var(--ink-2);line-height:1.55;}
-  .f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
-  .f-row{margin-bottom:14px;}
-  .ft-cap{display:block;font-size:10px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-3);margin-bottom:7px;}
-  .ft-cap em{font-style:normal;color:var(--ink-3);letter-spacing:.06em;text-transform:none;font-weight:400;}
-  .f-input{font:inherit;width:100%;padding:8px 10px;border:2px solid var(--rule);background:var(--paper);color:var(--ink);
-    font-size:16px;font-weight:400;color-scheme:light dark;}
-  .f-input:focus{outline:none;border-color:var(--blue);}
-  .f-help{font-size:12px;color:var(--ink-3);margin-top:5px;}
-  #p-link-tip{color:var(--gold);font-weight:500;}
-  .f-steps{margin:0 0 10px;padding:12px 14px 12px 34px;background:var(--paper);border:2px solid var(--rule);
-    border-left:6px solid var(--blue-bright);font-size:13.5px;color:var(--ink-2);line-height:1.5;}
-  .f-steps li{margin:2px 0;}
-  .f-steps li:first-child{margin-bottom:8px;}
-  .f-steps li::marker{font-weight:600;color:var(--ink);}
-  .f-slots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
-  .f-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
-  .f-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
-  .f-day{display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid var(--rule);background:var(--paper);
-    padding:8px 2px;cursor:pointer;font-size:13px;font-weight:600;text-align:center;}
-  .f-day input{width:16px;height:16px;accent-color:var(--blue-bright);margin:0;}
-  .f-day small{display:block;font-size:10px;font-weight:400;opacity:.8;}
-  .f-day:has(input:checked){background:var(--blue-bright);border-color:var(--blue-bright);color:var(--onink);}
-  .f-day:has(input:disabled){opacity:.35;cursor:not-allowed;}
-  .f-avail{display:grid;grid-template-columns:auto repeat(3,1fr);gap:6px;align-items:stretch;}
-  .f-avail .h{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);text-align:center;align-self:end;}
-  .f-avail .h small{display:block;letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink-3);}
-  .f-avail .d{font-size:14px;font-weight:600;padding:4px 12px 4px 0;display:flex;flex-direction:column;justify-content:center;}
-  .f-avail .d small{font-size:11px;font-weight:400;color:var(--ink-3);}
-  .f-cell{display:flex;align-items:center;justify-content:center;border:2px solid var(--rule);background:var(--paper);min-height:40px;cursor:pointer;}
-  .f-cell input{width:18px;height:18px;accent-color:var(--blue-bright);margin:0;cursor:pointer;}
-  .f-cell:has(input:checked){background:var(--blue-bright);border-color:var(--blue-bright);}
-  .f-cell:has(input:disabled){opacity:.3;cursor:not-allowed;}
-  .sa-area.tw{background:var(--sea);}
-  select.f-input{cursor:pointer;}
-  #p-flex{border-left:6px solid var(--gold);padding-left:14px;margin-bottom:14px;}
-  .f-slot{display:flex;gap:10px;align-items:center;border:2px solid var(--rule);background:var(--paper);padding:11px 12px;cursor:pointer;
-    font-size:14px;font-weight:500;}
-  .f-slot input{width:18px;height:18px;accent-color:var(--blue-bright);margin:0;}
-  .f-slot:has(input:checked){background:var(--blue-bright);border-color:var(--blue-bright);color:var(--onink);}
-  .f-slot small{display:block;font-size:11px;font-weight:400;opacity:.8;}
-  .f-err{background:var(--error-bg);color:var(--error);border:2px solid var(--error-line);padding:9px 12px;font-size:14px;margin-bottom:14px;}
-  .f-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px;flex-wrap:wrap;}
-  .f-preview{height:120px;border:2px solid var(--rule);background:var(--paper-3);margin-top:8px;overflow:hidden;}
-  .f-preview img{width:100%;height:100%;object-fit:cover;display:block;}
-  .confirm-box{border:2px solid var(--rule);border-left:6px solid var(--blue-bright);padding:12px 14px;margin-bottom:14px;background:var(--paper);}
-  .confirm-box b{display:block;font-size:17px;font-weight:600;color:var(--ink);}
-
-  .ft-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:120;background:var(--ink);
-    color:var(--paper);border:2px solid var(--blue-bright);padding:13px 24px;font-size:14px;font-weight:500;max-width:90vw;}
-
-  footer.app-footer{max-width:1060px;margin:10px auto 34px auto;padding:0 20px;font-size:12px;color:var(--ink-3);line-height:1.6;}
-
-  @media (prefers-reduced-motion: reduce){*{transition:none!important;}}
-  html,body{overflow-x:hidden;}
-  .sa-intro,.oh-card,.sa-card,.agenda-empty{max-width:100%;min-width:0;}
-  .oh-people,.agenda-title,.sa-links a{overflow-wrap:anywhere;}
-  @media (max-width:640px){
-    .oh-people a{display:inline-block;}
-    .oh-sub .view-toggle{width:100%;}
-    .oh-sub .view-toggle button{flex:1;}
-    header.app-header{padding:20px 14px 10px;}
-    .tabbar{padding:0 14px;}
-    .tabbar a,.tabbar span{padding:10px 14px;letter-spacing:.1em;}
-    main{padding:14px;}
-    .month-label{font-size:22px;}
-    .oh-card{flex-wrap:wrap;}
-    .oh-photo{width:100%;height:170px;order:-1;}
-    .agenda-bar{display:none;}
-    .f-grid{grid-template-columns:1fr 1fr;}
-    .f-grid .f-date{grid-column:1 / -1;}
-    .f-days{grid-template-columns:repeat(4,1fr);}
-    .modal{margin-top:0;min-height:100vh;border-width:0;}
-    .overlay{padding:0;}
+  /* 45px HOME Platform Top Bar */
+  .top-bar{
+    height:45px;background:var(--white);
+    box-shadow:0 1px 0 var(--border),0 0 1px 2.5px var(--pill-bg);
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;gap:12px;position:sticky;top:0;z-index:500;
   }
+  .top-left{display:flex;align-items:center;gap:10px;min-width:0;}
+  .cb-mark{
+    width:26px;height:26px;border-radius:2px;background:var(--cb-blue);color:var(--white);
+    font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;
+    letter-spacing:.02em;flex-shrink:0;text-decoration:none;
+  }
+  .top-title{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .loc-pill{
+    font-size:12px;font-weight:600;color:var(--cb-blue);background:var(--cb-tint);
+    border:1px solid var(--cb-border-tint);border-radius:3px;padding:3px 8px;white-space:nowrap;
+  }
+  .hub-nav{display:flex;align-items:center;gap:12px;margin-left:8px;}
+  .hub-nav a{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap;}
+  .hub-nav a:hover{color:var(--cb-blue);}
+  .hub-nav .active{font-size:12px;font-weight:700;color:var(--cb-blue);border-bottom:2px solid var(--cb-blue);padding:13px 0 11px;white-space:nowrap;}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+
+  .btn{
+    height:30px;padding:0 12px;border-radius:3px;font-family:var(--font);font-size:12px;font-weight:600;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;
+  }
+  .btn-primary{background:var(--cb-blue);color:var(--white);border:1px solid var(--cb-blue);}
+  .btn-primary:hover{background:#02194f;}
+  .btn-outline{background:var(--white);color:var(--cb-blue);border:1px solid var(--border);}
+  .btn-outline:hover{background:var(--cb-tint);border-color:var(--cb-blue);}
+  .btn-muted{background:var(--white);color:var(--ink);border:1px solid var(--border);}
+  .btn-muted:hover{background:var(--pill-bg);}
+
+  /* 40px HOME Platform Results & Filter Bar */
+  .results-bar{
+    min-height:42px;background:var(--white);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    gap:8px;padding:6px 18px;z-index:450;
+  }
+  .results-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .results-count{font-size:13px;font-weight:700;color:var(--ink);margin-left:4px;}
+  .results-sub{font-size:11px;color:var(--muted);}
+  .applied-pill{
+    height:30px;padding:0 10px;border-radius:3px;border:1px solid var(--cb-border-tint);
+    background:var(--cb-tint);color:var(--cb-blue);font-size:12px;font-weight:600;cursor:pointer;
+  }
+
+  /* Segmented Switcher: Map | List | List & Map */
+  .seg-group{display:inline-flex;border:1px solid var(--border);border-radius:3px;overflow:hidden;}
+  .seg-btn{
+    height:30px;padding:0 12px;border:none;border-right:1px solid var(--border);
+    background:var(--white);color:var(--ink);font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+  }
+  .seg-btn:last-child{border-right:none;}
+  .seg-btn.active{background:var(--cb-blue);color:var(--white);}
+
+  /* Collapsible Filter Panel */
+  .filter-drawer{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:10px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:14px;
+  }
+  .f-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .f-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+  .f-pill{
+    height:28px;padding:0 10px;border-radius:3px;border:1px solid var(--border);
+    background:var(--white);color:var(--ink);font-family:var(--font);font-size:12px;font-weight:600;cursor:pointer;
+  }
+  .f-pill.active{background:var(--cb-blue);border-color:var(--cb-blue);color:var(--white);}
+  .f-select{
+    height:28px;padding:0 8px;border-radius:3px;border:1px solid var(--border);
+    background:var(--white);color:var(--ink);font-family:var(--font);font-size:12px;font-weight:600;
+  }
+
+  /* Split-Screen Workspace */
+  .workspace{flex:1;display:flex;min-height:calc(100vh - 132px);background:var(--white);}
+  .list-pane{
+    width:52%;border-right:1px solid var(--border);background:var(--surface);
+    padding:16px;overflow-y:auto;height:calc(100vh - 132px);
+  }
+  .map-pane{
+    width:48%;display:flex;flex-direction:column;background:var(--white);
+    height:calc(100vh - 132px);position:relative;
+  }
+  .workspace[data-mode="map"] .list-pane{display:none;}
+  .workspace[data-mode="map"] .map-pane{width:100%;}
+  .workspace[data-mode="list"] .map-pane{display:none;}
+  .workspace[data-mode="list"] .list-pane{width:100%;border-right:none;height:auto;overflow:visible;}
+
+  /* 40px HOME Platform Map Toolbar */
+  .map-toolbar{
+    min-height:40px;background:var(--white);border-bottom:1px solid var(--border);
+    padding:6px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;z-index:400;
+  }
+  .in-view{font-size:12px;font-weight:600;color:var(--ink);background:var(--pill-bg);border-radius:3px;padding:4px 8px;white-space:nowrap;}
+  .map-tools-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .addr-input{
+    height:28px;width:195px;border:1px solid var(--border);border-radius:3px;
+    padding:0 8px;font-family:var(--font);font-size:12px;color:var(--ink);background:var(--white);
+  }
+  .addr-input:focus{outline:1.5px solid var(--cb-blue);border-color:var(--cb-blue);}
+  .zoom-grp{display:inline-flex;border:1px solid var(--border);border-radius:3px;overflow:hidden;}
+  .zoom-btn{
+    width:26px;height:26px;border:none;border-right:1px solid var(--border);background:var(--white);
+    color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;line-height:1;
+  }
+  .zoom-btn:last-child{border-right:none;}
+  .zoom-btn:hover{background:var(--pill-bg);}
+  #oh-map{flex:1;width:100%;min-height:440px;background:#EAECEF;}
+
+  /* Exact HOME Platform Listing Cards */
+  .card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+  .workspace[data-mode="list"] .card-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .oh-card{
+    background:var(--white);border-radius:2px;overflow:hidden;cursor:pointer;
+    outline:1px solid var(--hair);outline-offset:-1px;
+    box-shadow:0 3px 4px -1px rgba(0,0,0,.10),0 2px 1px rgba(0,0,0,.14);
+    transition:box-shadow 140ms ease,outline-color 140ms ease;
+    display:flex;flex-direction:column;
+  }
+  .oh-card:hover{box-shadow:0 8px 16px rgba(0,0,0,.14);}
+  .oh-card.selected{outline:3px solid var(--cb-blue);box-shadow:0 8px 18px rgba(1,33,105,.16);}
+  .card-media{position:relative;aspect-ratio:3/2;background:#ECECEC;overflow:hidden;}
+  .card-media img{width:100%;height:100%;object-fit:cover;display:block;}
+  .day-pill{
+    position:absolute;top:10px;left:10px;background:var(--ink);color:var(--white);
+    font-size:11px;font-weight:600;padding:4px 8px;border-radius:2px;
+    display:inline-flex;align-items:center;gap:5px;letter-spacing:.01em;
+  }
+  .ex-tag{
+    position:absolute;top:10px;right:10px;background:rgba(23,23,23,.72);color:var(--white);
+    font-size:10px;font-weight:600;padding:3px 6px;border-radius:2px;text-transform:uppercase;letter-spacing:.04em;
+  }
+  .card-body{padding:12px 14px;display:flex;flex-direction:column;flex:1;}
+  .card-addr{font-size:12px;color:var(--muted);line-height:1.35;}
+  .card-price{font-size:20px;font-weight:700;color:var(--ink);margin:6px 0 10px;letter-spacing:-.01em;line-height:1.15;}
+  .stat-row{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1px solid #F0F0F0;padding-top:8px;margin-bottom:10px;
+  }
+  .stat-cell{border-right:1px solid var(--hair);padding:0 6px;}
+  .stat-cell:first-child{padding-left:0;}
+  .stat-cell:last-child{border-right:none;padding-right:0;}
+  .stat-val{font-size:13px;font-weight:600;color:var(--ink);line-height:1.25;}
+  .stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+  .card-foot{
+    margin-top:auto;padding-top:9px;border-top:1px solid #F0F0F0;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  }
+  .cb-link{font-size:12px;font-weight:600;color:var(--cb-blue);text-decoration:none;}
+  .cb-link:hover{text-decoration:underline;}
+  .maps-link{font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;white-space:nowrap;}
+  .maps-link:hover{color:var(--cb-blue);}
+  .agent-actions{display:flex;gap:6px;margin-top:8px;}
+  .mini-btn{
+    height:26px;padding:0 8px;border-radius:3px;border:1px solid var(--border);
+    background:var(--white);color:var(--ink);font-family:var(--font);font-size:11px;font-weight:600;cursor:pointer;
+  }
+  .mini-btn.cb{background:var(--cb-blue);border-color:var(--cb-blue);color:var(--white);}
+
+  /* Exact HOME Platform Price Pin (Leaflet divIcon) */
+  .hp-pin-wrap{background:transparent!important;border:none!important;}
+  .hp-pin{
+    position:relative;display:inline-flex;align-items:center;justify-content:center;
+    min-width:48px;height:24px;padding:0 7px;border-radius:3px;
+    background:var(--white);border:1.5px solid var(--cb-blue);color:var(--cb-blue);
+    font-family:var(--font);font-size:12px;font-weight:700;white-space:nowrap;
+    box-shadow:0 2px 5px rgba(0,0,0,.22);transform:translate(-50%,-100%);cursor:pointer;
+  }
+  .hp-pin::after{
+    content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);
+    width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
+    border-top:6px solid var(--cb-blue);
+  }
+  .hp-pin.active{
+    background:var(--cb-blue);border-color:var(--cb-active);color:var(--white);
+    box-shadow:0 0 0 2.5px rgba(0,100,229,.28),0 4px 10px rgba(1,33,105,.35);
+    z-index:1000;
+  }
+  .hp-pin.active::after{border-top-color:var(--cb-blue);}
+
+  /* Exact HOME Platform Leaflet Popup Card */
+  .leaflet-popup-content-wrapper{padding:0!important;border-radius:3px!important;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.22)!important;border:1px solid var(--border);}
+  .leaflet-popup-content{margin:0!important;width:252px!important;}
+  .leaflet-popup-close-button{
+    top:7px!important;right:7px!important;width:22px!important;height:22px!important;
+    border-radius:2px!important;background:rgba(23,23,23,.78)!important;color:#FFFFFF!important;
+    font-size:16px!important;line-height:20px!important;text-align:center!important;z-index:10;
+  }
+  .pop-card{background:var(--white);font-family:var(--font);}
+  .pop-photo{position:relative;aspect-ratio:3/2;background:#ECECEC;overflow:hidden;}
+  .pop-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .pop-body{padding:10px 12px 12px;}
+  .pop-price{font-size:20px;font-weight:700;color:var(--ink);margin:5px 0 8px;line-height:1.15;}
+  .pop-btns{display:flex;gap:6px;margin-top:8px;}
+  .pop-btns .btn{flex:1;height:30px;font-size:11.5px;}
+  .pop-btns .btn-muted{flex:0 0 auto;padding:0 9px;}
+
+  /* Minimal PA-Compliant Footer */
+  footer.app-footer{
+    background:var(--white);border-top:1px solid var(--border);
+    padding:10px 18px;display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);
+  }
+  .pa-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .pa-line strong{font-size:13px;font-weight:700;color:var(--cb-blue);}
+
+  /* Modal & Toast */
+  .overlay{
+    position:fixed;inset:0;background:rgba(23,23,23,.55);display:none;align-items:center;justify-content:center;
+    padding:16px;z-index:2000;
+  }
+  .overlay.open{display:flex;}
+  .modal{
+    width:100%;max-width:480px;background:var(--white);border-radius:4px;border:1px solid var(--border);
+    box-shadow:0 16px 40px rgba(0,0,0,.24);overflow:hidden;
+  }
+  .modal-header{
+    padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;
+  }
+  .modal-header h2{margin:0;font-size:16px;font-weight:700;color:var(--ink);}
+  .modal-close{border:none;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;}
+  .modal-body{padding:16px;max-height:80vh;overflow-y:auto;}
+  .f-row{margin-bottom:12px;}
+  .f-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .f-grid3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px;}
+  .ft-cap{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+  .f-input{
+    width:100%;height:34px;border:1px solid var(--border);border-radius:3px;padding:0 10px;
+    font-family:var(--font);font-size:13px;color:var(--ink);background:var(--white);
+  }
+  .f-help{font-size:11px;color:var(--muted);margin-top:4px;}
+  .f-err{background:var(--error-bg);color:var(--error);border:1px solid #E8B9B5;border-radius:3px;padding:8px 10px;font-size:12px;margin-bottom:10px;}
+  .f-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+  .f-avail{display:grid;grid-template-columns:66px repeat(3,1fr);gap:6px;align-items:center;font-size:12px;}
+  .f-avail .h{text-align:center;font-weight:700;}
+  .f-avail .h small,.f-avail .d small{display:block;font-weight:400;color:var(--muted);font-size:10px;}
+  .f-cell{display:flex;justify-content:center;}
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--white);padding:8px 14px;border-radius:3px;
+    font-size:12px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity 160ms ease;z-index:2500;
+  }
+  .toast.show{opacity:1;}
+
+  @media (max-width: 960px){
+    .hub-nav,.loc-pill{display:none;}
+    .card-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width: 767px){
+    .top-bar,.results-bar,.filter-drawer,footer.app-footer{padding-left:12px;padding-right:12px;}
+    .workspace{min-height:calc(100vh - 138px);}
+    .map-pane{height:calc(100vh - 138px);}
+    #split-view-btn{display:none;}
+    .addr-input{width:145px;}
+    .workspace[data-mode="list"] .card-grid{grid-template-columns:1fr;}
+  }
+
+  .empty-state{
+    grid-column:1/-1;background:var(--white);border:1px solid var(--border);border-radius:3px;
+    padding:32px 24px;text-align:center;color:var(--muted);
+  }
+  .empty-state h3{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--ink);}
+  .empty-state p{margin:0 0 16px;font-size:13px;max-width:440px;margin-left:auto;margin-right:auto;}
+  .empty-actions{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;}
+  .preview-banner{
+    background:var(--cb-tint);border-bottom:1px solid var(--cb-border-tint);
+    padding:7px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    font-size:12px;color:var(--cb-blue);font-weight:600;
+  }
+  .sitter-row{
+    border:1px solid var(--hair);border-radius:3px;padding:10px 12px;margin-bottom:8px;background:var(--surface);
+  }
+  .sitter-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:13px;color:var(--ink);}
+  .sitter-contact{font-size:12px;color:var(--muted);margin-top:2px;}
+  .sitter-contact a{color:var(--cb-blue);text-decoration:none;font-weight:600;}
+  .sitter-slots{font-size:11px;color:var(--ink);margin-top:6px;line-height:1.5;}
+  .me-chip{
+    font-size:11px;font-weight:600;color:var(--muted);background:var(--surface);
+    border:1px solid var(--hair);border-radius:3px;padding:0 8px;height:28px;
+    display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  }
+  .me-chip:hover{border-color:var(--cb-blue);color:var(--cb-blue);}
+  .pin-multi{
+    display:inline-block;margin-left:4px;padding:0 4px;border-radius:2px;
+    background:rgba(255,255,255,.22);font-size:10px;font-weight:700;
+  }
+  .sched-list{margin:4px 0 6px;font-size:11px;color:var(--cb-blue);font-weight:600;line-height:1.45;}
+  .claim-meta{font-size:11px;color:var(--muted);margin-top:4px;}
+  .f-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .f-slot{
+    display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--border);
+    border-radius:3px;cursor:pointer;font-size:12px;
+  }
+  .f-slot small{display:block;color:var(--muted);font-size:11px;font-weight:400;}
+  .f-days{display:flex;flex-wrap:wrap;gap:6px;}
+  .f-day{
+    display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid var(--border);
+    border-radius:3px;font-size:11px;cursor:pointer;background:var(--white);
+  }
+  .f-day small{color:var(--muted);}
+  .confirm-box{
+    background:var(--cb-tint);border:1px solid var(--cb-border-tint);border-radius:3px;
+    padding:10px 12px;font-size:12px;color:var(--ink);margin-bottom:10px;line-height:1.5;
+  }
+  .confirm-box b{display:block;font-size:13px;color:var(--cb-blue);}
 </style>
 </head>
 <body>
 
-<header class="app-header">
-  <div class="brand-block">
-    <div class="brand-title">Coldwell Banker<br><span class="r">North Hills</span></div>
-    <div class="brand-sub">Agent Hub</div>
+<header class="top-bar">
+  <div class="top-left">
+    <a class="cb-mark" href="./" aria-label="North Hills Agent Hub">CB</a>
+    <span class="top-title">Coldwell Banker Realty · Open Houses</span>
+    <span class="loc-pill">North Hills (15237)</span>
+    <nav class="hub-nav" aria-label="Office site">
+      <a href="./">Calendar</a>
+      <a href="./">Floor Time</a>
+      <a href="./">Showing Agents</a>
+      <span class="active" aria-current="page">Open Houses</span>
+      <a href="./">Contractors / Vendors</a>
+    </nav>
   </div>
-  <span class="mock-pill" id="mock-pill">Mock-up</span>
+  <div class="top-actions">
+    <button class="me-chip" id="me-btn" type="button" title="Your agent info">Agent Info</button>
+    <button class="btn btn-outline" id="sitters-btn" type="button">Sitters (0)</button>
+    <button class="btn btn-outline" id="req-btn" type="button">I Can Sit</button>
+    <button class="btn btn-primary" id="post-btn" type="button">+ Post Open House</button>
+  </div>
 </header>
 
-<nav class="tabbar" aria-label="Office site">
-  <a href="./">Calendar</a>
-  <a href="./">Floor Time</a>
-  <a href="./">Showing Agents</a>
-  <span class="active" aria-current="page">Open Houses</span>
-  <a href="./">Contractors / Vendors</a>
-</nav>
+<div class="preview-banner" id="preview-banner" hidden>
+  <span>Sample Preview Mode: showing example North Hills listings because no live open houses are posted for this week yet.</span>
+  <button class="btn btn-outline" id="exit-preview-btn" type="button">Exit Sample Preview</button>
+</div>
 
-<main>
-  <div class="toolbar">
-    <div class="month-nav">
-      <button class="nav-arrow" id="prev-wk" type="button" aria-label="Previous week">‹</button>
-      <div class="month-label" id="wk-label"></div>
-      <button class="nav-arrow" id="next-wk" type="button" aria-label="Next week">›</button>
-    </div>
-    <div class="toolbar-right">
-      <div class="oh-me" id="me-bar"></div>
-      <button class="btn-secondary btn-sm" id="this-wk" type="button">This week</button>
-    </div>
+<div class="results-bar">
+  <div class="results-left">
+    <button class="btn btn-outline" id="toggle-filters" type="button" aria-expanded="false">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4H14M4 8H12M6 12H10" stroke="#012169" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span id="filter-btn-lbl">Show filters</span>
+    </button>
+    <button class="applied-pill" id="applied-pill" type="button" hidden></button>
+    <span class="results-count" id="results-count">0 open houses</span>
+    <span class="results-sub" id="results-sub"></span>
   </div>
+  <div class="seg-group" role="group" aria-label="View mode">
+    <button class="seg-btn" type="button" data-mode="map">Map</button>
+    <button class="seg-btn" type="button" data-mode="list">List</button>
+    <button class="seg-btn" type="button" data-mode="split" id="split-view-btn">List &amp; Map</button>
+  </div>
+</div>
 
-  <!-- 1. Opportunities -->
-  <section class="oh-section" aria-labelledby="h-opps">
-    <div class="oh-head">
-      <h2 id="h-opps"><span class="n">1</span>Open House Opportunities</h2>
-      <button class="btn-primary btn-sm" id="post-btn" type="button">+ Post an open house</button>
-    </div>
-    <div class="sa-intro">
-      <strong>Can’t sit your own open house?</strong><br>
-      Post it here with the address and your open house link. Another agent claims it.
-      First to claim gets it. Two reasons to use it. Your listing still gets opened up for buyers,
-      and an agent without listings gets real time in front of them.
-    </div>
-    <div class="oh-sub">
-      <div class="sa-count" id="opp-count"></div>
-      <div class="view-toggle" role="group" aria-label="Filter open houses">
-        <button type="button" data-f="all" class="active">All</button>
-        <button type="button" data-f="open">Open</button>
-        <button type="button" data-f="claimed">Claimed</button>
-      </div>
-    </div>
-    <div id="opp-list"></div>
+<div class="filter-drawer" id="filter-drawer" hidden>
+  <div class="f-group">
+    <span class="f-label">Day</span>
+    <button class="f-pill active" type="button" data-day="all">All</button>
+    <button class="f-pill" type="button" data-day="sat">Saturday</button>
+    <button class="f-pill" type="button" data-day="sun">Sunday</button>
+  </div>
+  <div class="f-group">
+    <span class="f-label">Price</span>
+    <select class="f-select" id="price-filter" aria-label="Price range">
+      <option value="all">Any Price</option>
+      <option value="under450">Under $450K</option>
+      <option value="450to650">$450K - $650K</option>
+      <option value="over650">$650K+</option>
+    </select>
+  </div>
+  <div class="f-group">
+    <span class="f-label">Status</span>
+    <select class="f-select" id="status-filter" aria-label="Status">
+      <option value="all">All Listings</option>
+      <option value="open">Open to Sit</option>
+      <option value="claimed">Claimed</option>
+    </select>
+  </div>
+  <div class="f-group">
+    <span class="f-label">Week</span>
+    <button class="f-pill" id="prev-wk" type="button" aria-label="Previous week">&lsaquo;</button>
+    <button class="f-pill" id="this-wk" type="button">This Weekend</button>
+    <button class="f-pill" id="next-wk" type="button" aria-label="Next week">&rsaquo;</button>
+    <span class="results-sub" id="wk-lbl"></span>
+  </div>
+  <div class="f-group" id="preview-toggle-group">
+    <button class="f-pill" id="toggle-preview-btn" type="button">Preview Sample Map</button>
+  </div>
+</div>
+
+<main class="workspace" id="workspace" data-mode="split">
+  <section class="list-pane" id="list-pane" aria-label="Open house listings">
+    <div class="card-grid" id="card-grid"></div>
   </section>
 
-  <!-- 2. Requests -->
-  <section class="oh-section" aria-labelledby="h-reqs">
-    <div class="oh-head">
-      <h2 id="h-reqs"><span class="n">2</span>Want to Sit an Open House?</h2>
-      <button class="btn-primary btn-sm" id="req-btn" type="button">+ I’m available</button>
+  <section class="map-pane" id="map-pane" aria-label="Interactive open houses map">
+    <div class="map-toolbar">
+      <span class="in-view" id="in-view">0 in view</span>
+      <div class="map-tools-right">
+        <input class="addr-input" id="addr-search" type="text" placeholder="Center on an address" aria-label="Center on an address">
+        <button class="f-pill" id="tile-toggle" type="button">Satellite</button>
+        <div class="zoom-grp">
+          <button class="zoom-btn" id="zoom-in" type="button" aria-label="Zoom in">+</button>
+          <button class="zoom-btn" id="zoom-out" type="button" aria-label="Zoom out">-</button>
+        </div>
+      </div>
     </div>
-    <div class="sa-intro">
-      <strong>Looking for an open house this week?</strong><br>
-      Tell listing agents when you’re free. They’ll see your name here and can reach out directly.
-      Check section 1 first. If something fits, claim it before someone else does.
-    </div>
-    <div class="sa-count" id="req-count" style="margin-bottom:12px"></div>
-    <div id="req-list"></div>
+    <div id="oh-map"></div>
   </section>
 </main>
 
 <footer class="app-footer">
-  <span id="foot-mock">Mock-up only. Everything saves in this browser, so nobody else sees your posts or claims yet.
-  Sample listings and agents are placeholders, not real data.
-  <button class="linkish" id="reset-btn" type="button">Reset sample data</button></span>
-  <span id="foot-live" hidden>Live board. Everyone in the office sees the same posts, claims and availability.
-  It refreshes every minute, and the first agent to claim an open house gets it.</span>
+  <div class="pa-line">
+    <strong>Coldwell Banker Realty</strong>
+    <span aria-hidden="true">·</span>
+    <strong>412-366-1600</strong>
+  </div>
+  <span>9600 Perry Hwy Ste 100, Pittsburgh, PA 15237</span>
 </footer>
 
 <div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="m-title">
   <div class="modal">
-    <div class="modal-header"><h2 id="m-title"></h2><button class="modal-close" id="m-close" type="button" aria-label="Close">×</button></div>
+    <div class="modal-header">
+      <h2 id="m-title"></h2>
+      <button class="modal-close" id="m-close" type="button" aria-label="Close">&times;</button>
+    </div>
     <div class="modal-body" id="m-body"></div>
   </div>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function(){
-  // Paste the Open Houses Apps Script web app URL (ends in /exec) here to go live.
-  // Empty = local mock-up: sample data, saves in this browser only.
   const API = 'https://script.google.com/macros/s/AKfycbzL8FvAqh11hLkIq3Cyafh-VdMMtsCsjOD1dSif87rCz24Kc6zn9UIzPej0yH5_MuD8/exec';
-  const KEY = 'cbnh-openhouse-mock-v3';
-  const ME_KEY = 'cbnh_openhouse_me', FLOOR_KEY = 'cbnh_floor_agent';
+  const ME_KEY = 'cbnh_openhouse_me';
+  const FLOOR_KEY = 'cbnh_floor_agent';
+  const GEO_CACHE_KEY = 'cbnh_geo_cache_v1';
+
   const $ = s => document.querySelector(s);
   const pad = n => String(n).padStart(2,'0');
-  const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+  const iso = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  const parse = s => { const p = String(s||'').split('-').map(Number); return new Date(p[0], (p[1]||1)-1, p[2]||1); };
   const addDays = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
   const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
+  const satOf = d => { const day = d.getDay(); return addDays(d, day === 0 ? -1 : 6 - day); };
+  const defaultSat = () => satOf(today0());
   const DOW = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const PARTS = [['am','Morning','Before noon'],['pm','Afternoon','Noon - 5 PM'],['tw','Twilight','5 PM on']];
+  const WEEK_KEYS = ['mon','tue','wed','thu','fri','sat','sun'];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid = () => Math.random().toString(36).slice(2,10);
-  const same = (a,b) => !!a && !!b && a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
-  const telHref = p => 'tel:' + String(p).replace(/[^0-9+]/g,'');
+  const same = (a,b) => !!a && !!b && a.name && b.name && a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
   const normUrl = u => { u = (u||'').trim(); if (!u) return ''; return /^(https?:|data:image\/)/i.test(u) ? u : 'https://' + u; };
-
-  // A week "belongs" to its Saturday. Mon–Fri roll forward, Sunday rolls back.
-  const satOf = d => { const w = d.getDay(); return addDays(d, w === 0 ? -1 : 6 - w); };
-  // Default view: the coming weekend. On a Sunday, that's next weekend.
-  const defaultSat = () => { const t = today0(); return addDays(t, 6 - t.getDay()); };
-
-  function fmtT(t){ let [h,m] = t.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return { s:`${h}:${pad(m)}`, ap }; }
-  function fmtRange(a,b){ const x = fmtT(a), y = fmtT(b); return x.ap === y.ap ? `${x.s}–${y.s} ${y.ap}` : `${x.s} ${x.ap}–${y.s} ${y.ap}`; }
-  const shortDate = d => `${MON[d.getMonth()].slice(0,3)} ${d.getDate()}`;
-  const toMin = t => { const [h,m] = t.split(':').map(Number); return h * 60 + m; };
-  const fromMin = n => `${pad(Math.floor(n / 60))}:${pad(n % 60)}`;
-  const dayShort = ds => { const d = parse(ds); return `${DOW[d.getDay()].slice(0,3)} ${shortDate(d)}`; };
-  // Flexible posts: the listing agent gives days + a window; the sitter picks the exact time when claiming.
-  const isFlexOpen = o => o.flex && !o.claimedBy;
-  const isPast = o => isFlexOpen(o) ? parse(o.days[o.days.length - 1]) < today0() : parse(o.date) < today0();
-  // Weeks run Monday–Sunday (keyed by their Saturday), so weekday twilight open houses fit too.
+  const shortDate = d => MON[d.getMonth()].slice(0,3) + ' ' + d.getDate();
   const weekDays = sat => Array.from({ length:7 }, (_, i) => addDays(sat, i - 5));
+  const toMin = t => { const p = String(t||'0:0').split(':').map(Number); return p[0]*60 + (p[1]||0); };
+  const fromMin = m => pad(Math.floor(m/60)) + ':' + pad(m%60);
+
   function weekLabel(sat){
     const mon = addDays(sat,-5), sun = addDays(sat,1);
-    return mon.getMonth() === sun.getMonth() ? `Week of ${shortDate(mon)}–${sun.getDate()}` : `Week of ${shortDate(mon)} – ${shortDate(sun)}`;
-  }
-  // "Mon Sep 14 – Wed Sep 16, Sat Sep 19": collapses back-to-back days into ranges.
-  function daysText(days){
-    const runs = [];
-    days.forEach(ds => { const last = runs[runs.length - 1];
-      if (last && +addDays(parse(last[last.length - 1]), 1) === +parse(ds)) last.push(ds); else runs.push([ds]); });
-    return runs.map(r => r.length === 1 ? dayShort(r[0]) : `${dayShort(r[0])} – ${dayShort(r[r.length - 1])}`).join(', ');
+    return mon.getMonth() === sun.getMonth()
+      ? 'Week of ' + shortDate(mon) + ' to ' + sun.getDate()
+      : 'Week of ' + shortDate(mon) + ' to ' + shortDate(sun);
   }
 
-  // ---------- sample data ----------
-  const sampleSvg = (sky, wall) => 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="${sky}"/>` +
-    `<rect y="150" width="300" height="50" fill="#6f9a5b"/><polygon points="70,95 150,40 230,95" fill="#3b3f46"/>` +
-    `<rect x="85" y="92" width="130" height="68" fill="${wall}"/><rect x="138" y="118" width="24" height="42" fill="#0d2b4e"/>` +
-    `<rect x="98" y="108" width="28" height="22" fill="#dfe9f3"/><rect x="174" y="108" width="28" height="22" fill="#dfe9f3"/></svg>`);
-
-  function seed(){
-    const s = defaultSat(), sat = iso(s), sun = iso(addDays(s,1)), thu = iso(addDays(s,-2));
-    const A = { name:'Sample Agent A', phone:'412-555-0101', email:'agent.a@example.com' };
-    const B = { name:'Sample Agent B', phone:'412-555-0102', email:'agent.b@example.com' };
-    const C = { name:'Sample Agent C', phone:'412-555-0103', email:'agent.c@example.com' };
-    const D = { name:'Sample Agent D', phone:'412-555-0104', email:'agent.d@example.com' };
-    const E = { name:'Sample Agent E', phone:'412-555-0105', email:'agent.e@example.com' };
+  function fmtT(t){
+    if (!t) return { s:'', ap:'' };
+    const p = t.split(':').map(Number);
+    const ap = p[0] >= 12 ? 'PM' : 'AM';
+    const h = p[0] % 12 || 12;
+    return { s: h + ':' + pad(p[1]), ap };
+  }
+  function fmtRange(a,b){
+    if (!a || !b) return 'Flexible hours';
+    const x = fmtT(a), y = fmtT(b);
+    return x.ap === y.ap ? x.s + ' - ' + y.s + ' ' + y.ap : x.s + ' ' + x.ap + ' - ' + y.s + ' ' + y.ap;
+  }
+  function parsePriceNum(v){
+    if (typeof v === 'number' && !isNaN(v)) return v > 0 ? v : 0;
+    const n = Number(String(v||'').replace(/[^0-9.]/g,''));
+    return n > 0 ? n : 0;
+  }
+  function fmtPriceShort(v){
+    const n = parsePriceNum(v);
+    if (!n) return 'Open';
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2).replace(/\.?0+$/,'') + 'M';
+    return '$' + Math.round(n / 1000) + 'K';
+  }
+  function fmtPriceFull(v){
+    const n = parsePriceNum(v);
+    if (!n) return 'Price TBD';
+    return '$' + Math.round(n).toLocaleString('en-US');
+  }
+  function fmtListed(ds){
+    if (!ds) return '';
+    const d = parse(ds);
+    if (isNaN(d.getTime())) return String(ds);
+    return shortDate(d);
+  }
+  function splitAddr(addr){
+    const parts = String(addr||'').split(',');
     return {
-      me: null,
-      opps: [
-        { id:uid(), address:'22 Twilight Ct, McCandless, PA', link:'https://example.com/open-house-4', date:thu, start:'17:00', end:'19:00', photo:sampleSvg('#e9c9a8','#e8e2d6'), agent:A, claimedBy:null },
-        { id:uid(), address:'123 Sample Ave, Wexford, PA', link:'https://example.com/open-house-1', date:sat, start:'13:00', end:'15:00', photo:sampleSvg('#bdd8f2','#f1ece2'), agent:A, claimedBy:null },
-        { id:uid(), address:'45 Example Dr, Cranberry Twp, PA', link:'https://example.com/open-house-2', date:sat, start:'11:00', end:'13:00', photo:sampleSvg('#d9e4ee','#c9b79c'), agent:B, claimedBy:C },
-        { id:uid(), address:'789 Placeholder Rd, Gibsonia, PA', link:'https://example.com/open-house-3', flex:true, days:[sat,sun], winStart:'11:00', winEnd:'16:00', date:sat, start:null, end:null, photo:'', agent:B, claimedBy:null }
-      ],
-      reqs: [
-        { id:uid(), week:sat, slots:['thu-tw','sat-pm','sun-pm'], agent:D },
-        { id:uid(), week:sat, slots:['sun-am','sun-pm'], agent:E }
-      ]
+      street: (parts[0] || '').trim(),
+      cityZip: parts.slice(1).join(',').trim() || 'Pittsburgh, PA 15237'
+    };
+  }
+  function normAddrKey(addr){
+    return String(addr||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  }
+  function mapsLink(addr){
+    return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr || 'Pittsburgh, PA 15237');
+  }
+  function calSvg(){
+    return '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="#FFFFFF" stroke-width="1.5"/><path d="M5 1.5V4M11 1.5V4M2 6.5H14" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  }
+  function fallbackPhotoSvg(label){
+    const txt = label || 'Coldwell Banker Realty';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">' +
+      '<rect width="400" height="240" fill="#F2F6FC"/>' +
+      '<path d="M120 142L200 84L280 142V198H120Z" fill="#012169" fill-opacity="0.12" stroke="#012169" stroke-width="3"/>' +
+      '<rect x="182" y="150" width="36" height="48" fill="#012169" fill-opacity="0.22"/>' +
+      '<text x="200" y="224" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#012169">' + txt.replace(/[<>&]/g,'') + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
+
+  // Parse optional #ohprice=...&ohlisted=...&ohbeds=...&ohbaths=...&ohsqft=... metadata from link hash
+  function parseLinkHashMeta(link){
+    const out = {};
+    if (!link || typeof link !== 'string') return out;
+    const idx = link.indexOf('#');
+    if (idx < 0) return out;
+    const hash = link.slice(idx + 1);
+    if (!/oh(price|listed|beds|baths|sqft)=/i.test(hash)) return out;
+    try {
+      const sp = new URLSearchParams(hash);
+      if (sp.get('ohprice')) out.price = parsePriceNum(sp.get('ohprice'));
+      if (sp.get('ohlisted')) out.dateListed = sp.get('ohlisted');
+      if (sp.get('ohbeds')) out.beds = sp.get('ohbeds');
+      if (sp.get('ohbaths')) out.baths = sp.get('ohbaths');
+      if (sp.get('ohsqft')) out.sqft = sp.get('ohsqft');
+    } catch(e){}
+    return out;
+  }
+
+  function appendHashMeta(link, meta){
+    const clean = normUrl(link);
+    if (!clean) return '';
+    if (clean.indexOf('#') >= 0) return clean;
+    const sp = new URLSearchParams();
+    if (meta.price) sp.set('ohprice', String(meta.price));
+    if (meta.dateListed) sp.set('ohlisted', String(meta.dateListed));
+    if (meta.beds) sp.set('ohbeds', String(meta.beds));
+    if (meta.baths) sp.set('ohbaths', String(meta.baths));
+    if (meta.sqft) sp.set('ohsqft', String(meta.sqft));
+    const q = sp.toString();
+    return q ? clean + '#' + q : clean;
+  }
+
+  function enrichOpp(raw){
+    const o = Object.assign({}, raw);
+    const hm = parseLinkHashMeta(o.link);
+    o.price = parsePriceNum(o.price) || hm.price || 0;
+    o.dateListed = o.dateListed || o.date_listed || hm.dateListed || '';
+    o.beds = o.beds || hm.beds || '';
+    o.baths = o.baths || hm.baths || '';
+    o.sqft = o.sqft || hm.sqft || '';
+    return o;
+  }
+
+  function buildExamples(sat){
+    const satStr = iso(sat), sunStr = iso(addDays(sat, 1));
+    return [
+      { id:'ex-1', isExample:true, price:489000, dateListed:'2026-12-18', beds:4, baths:'2.5', sqft:'2,340', address:'1420 Perry Hwy, Ross Twp, PA 15237', lat:40.5562, lng:-80.0258, date:sunStr, start:'13:00', end:'15:00', link:'https://www.coldwellbankerhomes.com/pa/pittsburgh/', photo:fallbackPhotoSvg('Sample · Ross Twp'), agent:{ name:'North Hills Office', phone:'412-366-1600' }, claimedBy:null },
+      { id:'ex-2', isExample:true, price:625000, dateListed:'2026-12-15', beds:4, baths:'3.5', sqft:'2,980', address:'8840 Meadowbrook Ln, McCandless, PA 15237', lat:40.5795, lng:-80.0365, date:satStr, start:'12:00', end:'14:00', link:'https://www.coldwellbankerhomes.com/pa/pittsburgh/', photo:fallbackPhotoSvg('Sample · McCandless'), agent:{ name:'North Hills Office', phone:'412-366-1600' }, claimedBy:null },
+      { id:'ex-3', isExample:true, price:749000, dateListed:'2026-12-12', beds:5, baths:'3.5', sqft:'3,620', address:'2310 Nicholson Rd, Franklin Park, PA 15237', lat:40.5948, lng:-80.0882, date:sunStr, start:'13:00', end:'16:00', link:'https://www.coldwellbankerhomes.com/pa/pittsburgh/', photo:fallbackPhotoSvg('Sample · Franklin Park'), agent:{ name:'North Hills Office', phone:'412-366-1600' }, claimedBy:null },
+      { id:'ex-4', isExample:true, price:339000, dateListed:'2026-12-20', beds:3, baths:'2', sqft:'1,680', address:'418 Highland Ave, West View, PA 15229', lat:40.5218, lng:-80.0362, date:satStr, start:'11:00', end:'13:00', link:'https://www.coldwellbankerhomes.com/pa/pittsburgh/', photo:fallbackPhotoSvg('Sample · West View'), agent:{ name:'North Hills Office', phone:'412-366-1600' }, claimedBy:{ name:'Example Sitter' } },
+      { id:'ex-5', isExample:true, price:565000, dateListed:'2026-12-19', beds:4, baths:'3', sqft:'2,740', address:'11450 Manor Dr, Wexford, PA 15090', lat:40.6258, lng:-80.0564, date:sunStr, start:'14:00', end:'16:00', link:'https://www.coldwellbankerhomes.com/pa/pittsburgh/', photo:fallbackPhotoSvg('Sample · Wexford'), agent:{ name:'North Hills Office', phone:'412-366-1600' }, claimedBy:null },
+      { id:'ex-6', isExample:true, price:419000, dateListed:'2026-12-21', beds:3, baths:'2.5', sqft:'2,050', address:'9420 Babcock Blvd, Allison Park, PA 15101', lat:40.5882, lng:-79.9958, date:satStr, start:'13:00', end:'15:00', link:'https://www.coldwellbankerhomes.com/pa/pittsburgh/', photo:fallbackPhotoSvg('Sample · Allison Park'), agent:{ name:'North Hills Office', phone:'412-366-1600' }, claimedBy:null }
+    ];
+  }
+
+  function floorName(){ try { return localStorage.getItem(FLOOR_KEY) || ''; } catch(e){ return ''; } }
+  function loadMe(){ try { const r = localStorage.getItem(ME_KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
+  function saveMe(){ try { if (state.me) localStorage.setItem(ME_KEY, JSON.stringify(state.me)); } catch(e){} }
+  function loadGeoCache(){ try { return JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || '{}'); } catch(e){ return {}; } }
+  function saveGeoCache(c){ try { localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(c)); } catch(e){} }
+  const geoCache = loadGeoCache();
+  const geoInFlight = new Set();
+
+  async function geocodeAddress(addr){
+    const key = normAddrKey(addr);
+    if (!key) return null;
+    if (geoCache[key]) return geoCache[key];
+    if (geoInFlight.has(key)) return null;
+    geoInFlight.add(key);
+    try {
+      const q = /pa|pennsylvania|15\d{3}/i.test(addr) ? addr : addr + ', Pittsburgh, PA 15237';
+      const r = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q));
+      const data = await r.json();
+      if (data && data[0]){
+        const coords = { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+        geoCache[key] = coords;
+        saveGeoCache(geoCache);
+        geoInFlight.delete(key);
+        return coords;
+      }
+    } catch(e){}
+    geoInFlight.delete(key);
+    return null;
+  }
+
+  function fallbackCoord(addr){
+    let h = 0;
+    for (let i = 0; i < addr.length; i++) h = ((h << 5) - h + addr.charCodeAt(i)) | 0;
+    return {
+      lat: 40.562 + ((Math.abs(h) % 60) - 30) * 0.0014,
+      lng: -80.032 + ((Math.abs(h >> 4) % 60) - 30) * 0.0018
     };
   }
 
-  function load(){ try { const r = localStorage.getItem(KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
-  function loadMe(){ try { const r = localStorage.getItem(ME_KEY); return r ? JSON.parse(r) : null; } catch(e){ return null; } }
-  // Agents who already picked their name in Floor Time get it pre-filled here.
-  const floorName = () => { try { const f = localStorage.getItem(FLOOR_KEY); return f ? (JSON.parse(f).name || '') : ''; } catch(e){ return ''; } };
-  function save(){
-    try {
-      if (state.me) localStorage.setItem(ME_KEY, JSON.stringify(state.me));
-      if (!API) localStorage.setItem(KEY, JSON.stringify(state));
-    } catch(e){}
+  let state = { me: loadMe(), opps: [], reqs: [] };
+  let viewSat = defaultSat();
+  let viewMode = window.innerWidth < 768 ? 'map' : 'split';
+  let dayFilter = 'all';
+  let priceFilter = 'all';
+  let statusFilter = 'all';
+  let addrQuery = '';
+  let showExamplesWhenEmpty = false;
+  let selectedAddrKey = null;
+  let loadedWeek = null, busy = false, jsonpN = 0, isSatLayer = false, isLoading = true;
+
+  // Leaflet Map Setup (Esri World Street Map + Satellite toggle)
+  const map = L.map('oh-map', { zoomControl: false }).setView([40.576, -80.039], 12);
+  const roadTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: '&copy; Esri &copy; OpenStreetMap',
+    maxZoom: 19
+  }).addTo(map);
+  const satTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
+    maxZoom: 19
+  });
+  const markerLayer = L.layerGroup().addTo(map);
+  const markerByAddr = new Map();
+
+  let toastTimer = null;
+  function toast(msg){
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
-  let state = API ? { me: loadMe(), opps: [], reqs: [] } : (load() || seed());
-  if (!state.me) state.me = loadMe();
-  let viewSat = defaultSat();
-  let filter = 'all';
-  let loadedWeek = null, loadMsg = '', busy = false, jsonpN = 0;
+  function applyWeekResponse(w, res){
+    isLoading = false;
+    if (iso(viewSat) !== w) return;
+    if (res && res.ok){
+      state.opps = (res.opps || []).map(enrichOpp);
+      state.reqs = res.reqs || [];
+      loadedWeek = w;
+      if (state.opps.length > 0) showExamplesWhenEmpty = false;
+    }
+    render();
+  }
 
-  // ---------- shared board (Apps Script) ----------
-  // Reads: JSONP for the week on screen. Same approach as Floor Time.
   function fetchWeek(){
-    if (!API) return;
-    // Cookie-free read first (phones signed in to Google get an account prompt on the
-    // script-tag route). The script tag below is the fallback.
+    const w = iso(viewSat);
+    isLoading = true;
     if (window.fetch && !fetchWeek.jsonp){
-      const w = iso(viewSat);
-      fetch(`${API}?week=${encodeURIComponent(w)}&t=${Date.now()}`, { credentials: "omit" })
+      fetch(API + '?week=' + encodeURIComponent(w) + '&t=' + Date.now(), { credentials: 'omit' })
         .then(r => r.json())
-        .then(res => {
-          if (iso(viewSat) !== w) return;
-          if (res && res.ok){ state.opps = res.opps || []; state.reqs = res.reqs || []; loadedWeek = w; loadMsg = ""; }
-          else loadMsg = "Could not read the board just now. It will try again in a minute.";
-          render();
-        })
+        .then(res => applyWeekResponse(w, res))
         .catch(() => { fetchWeek.jsonp = true; fetchWeek(); fetchWeek.jsonp = false; });
       return;
     }
-    const want = iso(viewSat), cb = 'ohcb' + (++jsonpN), s = document.createElement('script');
+    const cb = 'ohcb' + (++jsonpN), s = document.createElement('script');
     let done = false;
     window[cb] = res => {
       done = true;
       try { delete window[cb]; } catch(e){ window[cb] = undefined; }
       s.remove();
-      if (iso(viewSat) !== want) return;
-      if (res && res.ok){ state.opps = res.opps || []; state.reqs = res.reqs || []; loadedWeek = want; loadMsg = ''; }
-      else loadMsg = 'Could not read the board just now. It will try again in a minute.';
-      render();
+      applyWeekResponse(w, res);
     };
-    s.onerror = () => { if (done) return; s.remove(); loadMsg = 'Could not reach the board. Check your connection and reload.'; render(); };
-    s.src = `${API}?week=${encodeURIComponent(want)}&callback=${cb}&t=${Date.now()}`;
+    s.onerror = () => { if (done) return; s.remove(); isLoading = false; render(); };
+    s.src = API + '?week=' + encodeURIComponent(w) + '&callback=' + cb + '&t=' + Date.now();
     document.body.appendChild(s);
   }
 
-  // Every change goes through here. Mock-up: apply it in this browser.
-  // Live: the sheet decides (first claim wins), then the board redraws from its answer.
-  function commit(action, payload, applyLocal, onOk){
-    if (!API){ applyLocal(); save(); render(); if (onOk) onOk(); return; }
-    if (busy){ toast('Still saving your last change. One moment.'); return; }
+  function commit(action, payload, onOk){
+    if (busy){ toast('Still saving your last change.'); return; }
     busy = true;
-    toast('Saving…');   // the sheet takes a few seconds to answer
+    toast('Saving...');
     const week = payload.week || iso(viewSat);
     fetch(API, {
       method: 'POST',
@@ -458,402 +731,532 @@
       body: JSON.stringify(Object.assign({ action, week, me: state.me }, payload))
     }).then(r => r.json()).then(res => {
       busy = false;
-      if (res.opps && week === iso(viewSat)){ state.opps = res.opps; state.reqs = res.reqs || []; loadedWeek = week; loadMsg = ''; }
+      if (res.opps && week === iso(viewSat)){
+        state.opps = res.opps.map(enrichOpp);
+        state.reqs = res.reqs || [];
+        loadedWeek = week;
+        if (state.opps.length > 0) showExamplesWhenEmpty = false;
+      }
       render();
       if (res.ok){ if (onOk) onOk(); }
       else toast(res.error || 'That did not save. Try once more.');
     }).catch(() => {
       busy = false;
-      toast('That did not save. Check your connection and try once more.');
+      toast('Could not save. Check your connection.');
       fetchWeek();
     });
   }
 
-  // ---------- render ----------
-  // Availability blocks: every day of the week × morning / afternoon / twilight. Keys look like "thu-tw".
-  const WEEK_KEYS = ['mon','tue','wed','thu','fri','sat','sun'];
-  const PARTS = [['am','morning','Before noon'], ['pm','afternoon','Noon–5 PM'], ['tw','twilight','5 PM on']];
-  const SLOT_ORDER = WEEK_KEYS.flatMap(d => PARTS.map(p => `${d}-${p[0]}`));
-  const slotLabel = s => { const [d, p] = s.split('-'); return `${d[0].toUpperCase()}${d.slice(1)} ${PARTS.find(x => x[0] === p)[1]}`; };
+  function isFlexOpen(o){ return !!(o.flex && !o.claimedBy); }
+  function getDayBucket(o){
+    if (isFlexOpen(o)){
+      if (Array.isArray(o.days)){
+        const hasSat = o.days.some(ds => parse(ds).getDay() === 6);
+        const hasSun = o.days.some(ds => parse(ds).getDay() === 0);
+        if (hasSat && !hasSun) return 'sat';
+        if (hasSun && !hasSat) return 'sun';
+      }
+      return 'flex';
+    }
+    const d = parse(o.date).getDay();
+    return d === 6 ? 'sat' : d === 0 ? 'sun' : 'other';
+  }
+  function dayBadgeText(o){
+    if (isFlexOpen(o)) return 'Flex · ' + fmtRange(o.winStart, o.winEnd);
+    const d = parse(o.date);
+    return DOW[d.getDay()].slice(0,3) + ' ' + fmtRange(o.start, o.end);
+  }
+
+  function buildStatRowHtml(o){
+    const cells = [];
+    if (o.beds) cells.push('<div class="stat-cell"><div class="stat-val">' + esc(o.beds) + '</div><div class="stat-lbl">Beds</div></div>');
+    if (o.baths) cells.push('<div class="stat-cell"><div class="stat-val">' + esc(o.baths) + '</div><div class="stat-lbl">Baths</div></div>');
+    if (o.sqft) cells.push('<div class="stat-cell"><div class="stat-val">' + esc(o.sqft) + '</div><div class="stat-lbl">Sq Ft</div></div>');
+    const listed = fmtListed(o.dateListed);
+    if (listed) cells.push('<div class="stat-cell"><div class="stat-val">' + esc(listed) + '</div><div class="stat-lbl">Listed</div></div>');
+    if (!cells.length) return '';
+    return '<div class="stat-row" style="grid-template-columns:repeat(' + cells.length + ',1fr)">' + cells.join('') + '</div>';
+  }
+
+  function getSourceItems(){
+    if (state.opps && state.opps.length) return { items: state.opps, isPreview: false };
+    if (showExamplesWhenEmpty) return { items: buildExamples(viewSat), isPreview: true };
+    return { items: [], isPreview: false };
+  }
+
+  function filterItems(list){
+    const q = addrQuery.trim().toLowerCase();
+    return list.filter(o => {
+      if (dayFilter !== 'all'){
+        const b = getDayBucket(o);
+        if (b !== dayFilter && !(b === 'flex' && Array.isArray(o.days) && o.days.some(ds => (dayFilter === 'sat' ? 6 : 0) === parse(ds).getDay()))) return false;
+      }
+      const p = parsePriceNum(o.price);
+      if (priceFilter === 'under450' && (!p || p >= 450000)) return false;
+      if (priceFilter === '450to650' && (!p || p < 450000 || p > 650000)) return false;
+      if (priceFilter === 'over650' && (!p || p <= 650000)) return false;
+      if (statusFilter === 'open' && o.claimedBy) return false;
+      if (statusFilter === 'claimed' && !o.claimedBy) return false;
+      if (q && !String(o.address || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  // Group listings at the same property address so multi-day open houses (e.g. Sat + Sun) share one pin
+  function groupByAddress(items){
+    const mapGrp = new Map();
+    items.forEach(o => {
+      const key = normAddrKey(o.address) || o.id;
+      if (!mapGrp.has(key)) mapGrp.set(key, { key, primary: o, sessions: [o] });
+      else {
+        const g = mapGrp.get(key);
+        g.sessions.push(o);
+        if (!g.primary.price && o.price) g.primary = o;
+      }
+    });
+    return Array.from(mapGrp.values());
+  }
+
+  function buildPopupHtml(group){
+    const o = group.primary;
+    const parts = splitAddr(o.address);
+    const photo = normUrl(o.photo) || fallbackPhotoSvg();
+    const cbUrl = normUrl(o.link) || 'https://www.coldwellbankerhomes.com/pa/pittsburgh/';
+    const schedHtml = group.sessions.length > 1
+      ? '<div class="sched-list">' + group.sessions.map(s => esc(dayBadgeText(s))).join('<br>') + '</div>'
+      : '';
+    return '<div class="pop-card">' +
+      '<div class="pop-photo">' +
+        '<img src="' + esc(photo) + '" alt="' + esc(parts.street) + '" onerror="this.src=\'' + fallbackPhotoSvg() + '\'">' +
+        '<span class="day-pill">' + calSvg() + '<span>' + esc(group.sessions.length > 1 ? group.sessions.length + ' Open Houses' : dayBadgeText(o)) + '</span></span>' +
+      '</div>' +
+      '<div class="pop-body">' +
+        '<div class="card-addr">' + esc(parts.street) + '</div>' +
+        '<div class="card-addr">' + esc(parts.cityZip) + '</div>' +
+        schedHtml +
+        '<div class="pop-price">' + esc(fmtPriceFull(o.price)) + '</div>' +
+        buildStatRowHtml(o) +
+        '<div class="pop-btns">' +
+          '<a class="btn btn-primary" href="' + esc(cbUrl) + '" target="_blank" rel="noopener noreferrer">View CB Listing</a>' +
+          '<a class="btn btn-muted" href="' + esc(mapsLink(o.address)) + '" target="_blank" rel="noopener noreferrer">Maps</a>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function updatePinStyles(){
+    markerByAddr.forEach((m, key) => {
+      const el = m.getElement();
+      if (!el) return;
+      const pin = el.querySelector('.hp-pin');
+      if (pin) pin.classList.toggle('active', key === selectedAddrKey);
+    });
+    document.querySelectorAll('.oh-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.addrKey === selectedAddrKey);
+    });
+  }
+
+  function selectAddress(addrKey, panMap){
+    selectedAddrKey = addrKey;
+    updatePinStyles();
+    const m = markerByAddr.get(addrKey);
+    if (m){
+      if (panMap) map.panTo(m.getLatLng(), { animate: true });
+      m.openPopup();
+    }
+    const card = document.querySelector('.oh-card[data-addr-key="' + addrKey.replace(/"/g,'') + '"]');
+    if (card && viewMode !== 'map') card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function setViewMode(mode){
+    if (window.innerWidth < 768 && mode === 'split') mode = 'map';
+    viewMode = mode;
+    $('#workspace').setAttribute('data-mode', mode);
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    if (mode !== 'list') setTimeout(() => map.invalidateSize(), 60);
+  }
 
   function render(){
-    const wk = iso(viewSat), t0 = today0();
-    $('#wk-label').textContent = weekLabel(viewSat);
+    const { items: rawItems, isPreview } = getSourceItems();
+    const items = filterItems(rawItems);
+    const groups = groupByAddress(items);
+    const hasLive = state.opps && state.opps.length > 0;
+    const applied = (dayFilter !== 'all' ? 1 : 0) + (priceFilter !== 'all' ? 1 : 0) + (statusFilter !== 'all' ? 1 : 0) + (addrQuery.trim() ? 1 : 0);
 
-    $('#me-bar').innerHTML = state.me
-      ? `You are <strong>${esc(state.me.name)}</strong> <button class="linkish" data-act="me" type="button">change</button>`
-      : `<button class="linkish" data-act="me" type="button" style="font-size:13px">Set your name</button>`;
+    $('#me-btn').textContent = state.me && state.me.name ? state.me.name : 'Set Agent Info';
+    $('#sitters-btn').textContent = 'Sitters (' + (state.reqs ? state.reqs.length : 0) + ')';
+    $('#preview-banner').hidden = !isPreview;
+    $('#preview-toggle-group').hidden = hasLive;
+    $('#toggle-preview-btn').textContent = showExamplesWhenEmpty ? 'Exit Sample Preview' : 'Preview Sample Map';
 
-    if (API && loadedWeek !== wk){
-      const msg = `<div class="agenda-empty">${esc(loadMsg || 'Loading the board…')}</div>`;
-      $('#opp-count').textContent = ''; $('#opp-list').innerHTML = msg;
-      $('#req-count').textContent = ''; $('#req-list').innerHTML = msg;
-      return;
-    }
+    $('#results-count').textContent = items.length + (items.length === 1 ? ' open house' : ' open houses');
+    $('#results-sub').textContent = isPreview ? 'Sample Preview · ' + weekLabel(viewSat) : weekLabel(viewSat);
+    $('#wk-lbl').textContent = weekLabel(viewSat);
+    $('#in-view').textContent = groups.length + (groups.length === 1 ? ' pin' : ' pins') + ' in view';
 
-    // Opportunities
-    const inWeek = state.opps.filter(o => iso(satOf(parse(o.date))) === wk)
-      .sort((a,b) => (a.date + (a.start || a.winStart)).localeCompare(b.date + (b.start || b.winStart)));
-    const nOpen = inWeek.filter(o => !o.claimedBy && !isPast(o)).length;
-    const nClaimed = inWeek.filter(o => o.claimedBy).length;
-    $('#opp-count').textContent = `${inWeek.length} posted · ${nOpen} open · ${nClaimed} claimed`;
+    const ap = $('#applied-pill');
+    if (applied > 0){ ap.hidden = false; ap.textContent = 'Applied ' + applied + ' · Clear'; }
+    else ap.hidden = true;
 
-    const shown = inWeek.filter(o => filter === 'all' || (filter === 'open' ? !o.claimedBy : !!o.claimedBy));
-    if (!shown.length){
-      $('#opp-list').innerHTML = `<div class="agenda-empty">${inWeek.length ? 'Nothing matches this filter' : 'No open houses posted for this week yet'}</div>`;
+    // Render Listing Cards
+    const grid = $('#card-grid');
+    if (!items.length){
+      if (isLoading){
+        grid.innerHTML = '<div class="empty-state"><h3>Loading open houses...</h3><p>Checking the North Hills board for ' + esc(weekLabel(viewSat)) + '.</p></div>';
+      } else if (applied > 0){
+        grid.innerHTML = '<div class="empty-state"><h3>No matching open houses</h3><p>No listings match your current filters for ' + esc(weekLabel(viewSat)) + '.</p><div class="empty-actions"><button class="btn btn-outline" type="button" data-act="clear-filters">Clear Filters</button></div></div>';
+      } else {
+        grid.innerHTML = '<div class="empty-state">' +
+          '<h3>No open houses posted for ' + esc(weekLabel(viewSat)) + ' yet</h3>' +
+          '<p>Post your listing to put it on the live North Hills map and let another agent claim it to sit, or check another week.</p>' +
+          '<div class="empty-actions">' +
+            '<button class="btn btn-primary" type="button" data-act="open-post">+ Post Open House</button>' +
+            '<button class="btn btn-outline" type="button" data-act="toggle-preview">Preview Sample Map</button>' +
+          '</div>' +
+        '</div>';
+      }
     } else {
-      const days = {}, flexOpen = shown.filter(isFlexOpen);
-      shown.filter(o => !isFlexOpen(o)).forEach(o => (days[o.date] = days[o.date] || []).push(o));
-      $('#opp-list').innerHTML = (flexOpen.length ? `<div class="agenda-day">
-          <h3 class="agenda-day-header">Flexible: You Pick the Time</h3>
-          ${flexOpen.map(oppCard).join('')}</div>` : '') + Object.keys(days).sort().map(ds => {
-        const d = parse(ds), isToday = +d === +t0;
-        return `<div class="agenda-day${isToday ? ' is-today' : ''}">
-          <h3 class="agenda-day-header">${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}</h3>
-          ${days[ds].map(oppCard).join('')}</div>`;
+      grid.innerHTML = items.map(o => {
+        const parts = splitAddr(o.address);
+        const addrKey = normAddrKey(o.address) || o.id;
+        const photo = normUrl(o.photo) || fallbackPhotoSvg();
+        const cbUrl = normUrl(o.link) || 'https://www.coldwellbankerhomes.com/pa/pittsburgh/';
+        const isOwner = !o.isExample && same(o.agent, state.me);
+        const isClaimer = !o.isExample && same(o.claimedBy, state.me);
+        let metaLine = '';
+        if (!o.isExample){
+          const hostTxt = o.agent && o.agent.name ? 'Listed by ' + esc(o.agent.name) : '';
+          const claimTxt = o.claimedBy && o.claimedBy.name ? ' · Claimed by ' + esc(o.claimedBy.name) : ' · Open to sit';
+          metaLine = '<div class="claim-meta">' + hostTxt + claimTxt + '</div>';
+        }
+        let actionHtml = '';
+        if (!o.isExample){
+          actionHtml = '<div class="agent-actions">';
+          if (!o.claimedBy) actionHtml += '<button class="mini-btn cb" type="button" data-act="claim" data-id="' + esc(o.id) + '">Claim to Sit</button>';
+          else if (isClaimer || isOwner) actionHtml += '<button class="mini-btn" type="button" data-act="release" data-id="' + esc(o.id) + '">Release</button>';
+          if (isOwner) actionHtml += '<button class="mini-btn" type="button" data-act="remove" data-id="' + esc(o.id) + '">Remove</button>';
+          actionHtml += '</div>';
+        }
+        return '<article class="oh-card' + (addrKey === selectedAddrKey ? ' selected' : '') + '" data-id="' + esc(o.id) + '" data-addr-key="' + esc(addrKey) + '">' +
+          '<div class="card-media">' +
+            '<img src="' + esc(photo) + '" alt="' + esc(parts.street) + '" loading="lazy" onerror="this.src=\'' + fallbackPhotoSvg() + '\'">' +
+            '<span class="day-pill">' + calSvg() + '<span>' + esc(dayBadgeText(o)) + '</span></span>' +
+            (o.isExample ? '<span class="ex-tag">Sample</span>' : '') +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-addr">' + esc(parts.street) + '</div>' +
+            '<div class="card-addr">' + esc(parts.cityZip) + '</div>' +
+            '<div class="card-price">' + esc(fmtPriceFull(o.price)) + '</div>' +
+            buildStatRowHtml(o) +
+            metaLine +
+            '<div class="card-foot">' +
+              '<a class="cb-link" href="' + esc(cbUrl) + '" target="_blank" rel="noopener noreferrer">View Coldwell Banker Listing &rarr;</a>' +
+              '<a class="maps-link" href="' + esc(mapsLink(o.address)) + '" target="_blank" rel="noopener noreferrer">Google Maps</a>' +
+            '</div>' +
+            actionHtml +
+          '</div>' +
+        '</article>';
       }).join('');
     }
 
-    // Requests
-    const reqs = state.reqs.filter(r => r.week === wk);
-    const mineReq = state.me && reqs.find(r => same(r.agent, state.me));
-    $('#req-btn').textContent = mineReq ? 'Edit my availability' : '+ I’m available';
-    $('#req-count').textContent = `${reqs.length} agent${reqs.length === 1 ? '' : 's'} available`;
-    $('#req-list').innerHTML = reqs.length
-      ? `<div class="sa-grid">${reqs.map(reqCard).join('')}</div>`
-      : `<div class="agenda-empty">No one has asked for an open house this week yet</div>`;
-  }
-
-  function oppCard(o){
-    const past = isPast(o), flexOpen = isFlexOpen(o);
-    const when = flexOpen
-      ? `<span class="cat-tag" style="background:var(--gold)">Sitter picks the time</span><span>${daysText(o.days)} · anytime ${fmtRange(o.winStart, o.winEnd)}</span>`
-      : `<span>${fmtRange(o.start, o.end)}</span>${o.flex ? '<span>· Time picked by sitter</span>' : ''}`;
-    const mineList = same(o.agent, state.me), mineClaim = same(o.claimedBy, state.me);
-    let tag, color;
-    if (past && !o.claimedBy){ tag = 'Past'; color = 'var(--ink-3)'; }
-    else if (o.claimedBy){ tag = mineClaim ? 'You’re sitting' : 'Claimed'; color = 'var(--sea)'; }
-    else { tag = 'Open'; color = 'var(--blue-bright)'; }
-    const person = (label, p) => `<div class="oh-people">${label} <b>${esc(p.name)}</b>` +
-      (p.phone ? ` · <a href="${esc(telHref(p.phone))}">${esc(p.phone)}</a>` : '') +
-      (p.email ? ` · <a href="mailto:${esc(p.email)}">${esc(p.email)}</a>` : '') + `</div>`;
-    const actions = [];
-    if (!o.claimedBy && !past && !mineList) actions.push(`<button class="event-link-btn" data-act="claim" data-id="${o.id}" type="button">${flexOpen ? 'Pick a time & claim' : 'Claim this open house'}</button>`);
-    if (o.link) actions.push(`<a class="vnd-link" href="${esc(o.link)}" target="_blank" rel="noopener">Open house link ↗</a>`);
-    if (o.claimedBy && (mineClaim || mineList) && !past) actions.push(`<button class="linkish" data-act="release" data-id="${o.id}" type="button">${mineClaim ? 'I can’t make it — release' : 'Release claim'}</button>`);
-    if (mineList) actions.push(`<button class="linkish" data-act="remove" data-id="${o.id}" type="button">Remove listing</button>`);
-    return `<div class="oh-card${past ? ' past' : ''}">
-      <div class="agenda-bar" style="background:${color}"></div>
-      <div class="oh-photo${o.photo ? '' : ' none'}">${o.photo ? `<img src="${esc(o.photo)}" alt="Photo of ${esc(o.address)}" loading="lazy">` : ''}</div>
-      <div class="agenda-main">
-        <div class="agenda-title">${esc(o.address)}</div>
-        <div class="agenda-meta"><span class="cat-tag" style="background:${color}">${tag}</span>${mineList ? '<span class="cat-tag" style="background:var(--teal)">Your listing</span>' : ''}${when}</div>
-        ${person('Listed by', o.agent)}
-        ${o.claimedBy ? person('Sitting:', o.claimedBy) : ''}
-        <div class="oh-actions">${actions.join('')}</div>
-      </div></div>`;
-  }
-
-  function reqCard(r){
-    const mine = same(r.agent, state.me);
-    return `<div class="sa-card${mine ? ' mine' : ''}">
-      <div class="sa-name">${esc(r.agent.name)}</div>
-      <div class="sa-slots">${SLOT_ORDER.filter(s => r.slots.includes(s)).map(s => `<span class="sa-area${s.endsWith('-tw') ? ' tw' : ''}">${slotLabel(s)}</span>`).join('')}</div>
-      <div class="sa-links">
-        ${r.agent.email ? `<a href="mailto:${esc(r.agent.email)}">${esc(r.agent.email)}</a>` : ''}
-        ${r.agent.phone ? `<a href="${esc(telHref(r.agent.phone))}">${esc(r.agent.phone)}</a>` : ''}
-      </div>
-      ${mine ? `<div><button class="linkish" data-act="edit-req" type="button">Edit</button> &nbsp; <button class="linkish" data-act="del-req" data-id="${r.id}" type="button">Remove</button></div>` : ''}
-    </div>`;
-  }
-
-  // ---------- modal ----------
-  let lastFocus = null;
-  function openModal(title, html, onSubmit){
-    lastFocus = document.activeElement;
-    $('#m-title').textContent = title;
-    $('#m-body').innerHTML = html;
-    $('#ov').classList.add('open');
-    const form = $('#m-body form');
-    if (form){
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        const err = onSubmit(new FormData(form), form);
-        if (err){ const box = form.querySelector('.f-err'); box.textContent = err; box.hidden = false; }
-        else closeModal();
-      });
-      const first = form.querySelector('input:not([type=checkbox]),button'); if (first) first.focus();
-    }
-  }
-  function closeModal(){ $('#ov').classList.remove('open'); if (lastFocus) lastFocus.focus(); }
-  $('#m-close').addEventListener('click', closeModal);
-  $('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeModal(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ov').classList.contains('open')) closeModal(); });
-  document.addEventListener('click', e => { if (e.target.dataset.act === 'cancel') closeModal(); });
-
-  let toastTimer;
-  function toast(msg){
-    let t = $('.ft-toast'); if (!t){ t = document.createElement('div'); t.className = 'ft-toast'; t.setAttribute('role','status'); document.body.appendChild(t); }
-    t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 3200);
-  }
-
-  // ---------- identity ----------
-  // Names come from the same office roster Floor Time uses (FT_ROSTER in index.html),
-  // read at load so the two pages can never drift. If the roster can't be read,
-  // any name is accepted rather than locking agents out.
-  let ROSTER = [];
-  fetch('index.html', { cache: 'no-cache' }).then(r => r.text()).then(t => {
-    const m = t.match(/var FT_ROSTER = (\[[^\]]*\]);/);
-    if (m) ROSTER = JSON.parse(m[1]);
-  }).catch(() => {});
-  const rosterName = s => {
-    if (!ROSTER.length) return (s || '').trim();
-    const q = (s || '').trim().replace(/\s+/g, ' ').toLowerCase();
-    return ROSTER.find(n => n.toLowerCase() === q) || '';
-  };
-  // Saved names from before the roster rule are asked to re-pick once, starting the
-  // Monday the board is wiped (2026-09-28), so nobody loses a post they already made.
-  const needsPick = me => !me || (iso(today0()) >= '2026-09-28' && !rosterName(me.name));
-  function withMe(then){ if (!needsPick(state.me)) then(); else identity(then); }
-  function identity(then){
-    const m = state.me || {};
-    const start = rosterName(m.name) || rosterName(floorName()) || '';
-    openModal('Who are you?', `<form novalidate>
-      <p>Enter this once. It’s how listing agents and sitters reach each other.</p>
-      <div class="f-err" hidden></div>
-      <div class="f-row"><label class="ft-cap" for="i-name">Your name</label><input class="f-input" id="i-name" name="name" value="${esc(start)}" list="oh-roster" placeholder="Start typing, then pick your name" autocomplete="off">
-        <datalist id="oh-roster">${ROSTER.map(n => `<option value="${esc(n)}">`).join('')}</datalist></div>
-      <div class="f-row"><label class="ft-cap" for="i-phone">Cell phone</label><input class="f-input" id="i-phone" name="phone" value="${esc(m.phone)}" autocomplete="tel" inputmode="tel"></div>
-      <div class="f-row"><label class="ft-cap" for="i-email">Email <em>(optional)</em></label><input class="f-input" id="i-email" name="email" value="${esc(m.email)}" autocomplete="email" inputmode="email"></div>
-      <div class="f-actions"><button class="btn-secondary btn-sm" type="button" data-act="cancel">Cancel</button><button class="btn-primary btn-sm" type="submit">Save</button></div>
-    </form>`, fd => {
-      const typed = fd.get('name').trim(), phone = fd.get('phone').trim(), email = fd.get('email').trim();
-      if (!typed) return 'Add your name.';
-      const name = rosterName(typed);
-      if (!name) return 'Pick your name from the office list as you type it. Not on the list? Email dana.coon@pittsburghmoves.com.';
-      if (phone.replace(/\D/g,'').length < 10) return 'Add a 10-digit phone number so agents can reach you.';
-      state.me = { name, phone, email }; save(); render();
-      if (then) setTimeout(then, 0);
-    });
-  }
-
-  // ---------- post an open house ----------
-  function postForm(){
-    const sat = iso(viewSat), first = satOf(today0());
-    const wkOpts = Array.from({ length:8 }, (_, i) => { const s = addDays(first, 7 * i); return `<option value="${iso(s)}"${iso(s) === sat ? ' selected' : ''}>${weekLabel(s)}</option>`; }).join('');
-    openModal('Post an open house', `<form novalidate>
-      <p>You’re posting as <b>${esc(state.me.name)}</b>. It goes live the moment you post, and the first agent to claim it gets it.</p>
-      <div class="f-err" hidden></div>
-      <div class="f-row"><label class="ft-cap" for="p-addr">Property address</label><input class="f-input" id="p-addr" name="address" placeholder="123 Main St, Wexford, PA 15090" autocomplete="off"></div>
-      <div class="f-row"><label class="ft-cap" for="p-link">Open house link</label>
-        <ol class="f-steps">
-          <li><a class="vnd-link" href="https://www.coldwellbanker.com/city/pa/pittsburgh" target="_blank" rel="noopener">Find your home on coldwellbanker.com ↗</a></li>
-          <li>Search for your listing and open it.</li>
-          <li>Copy the web address from the top of the page. On a phone, tap Share → Copy.</li>
-          <li>Come back to this tab and paste it below.</li>
-        </ol>
-        <input class="f-input" id="p-link" name="link" placeholder="Paste your coldwellbanker.com listing link" inputmode="url">
-        <div class="f-help" id="p-link-tip" hidden>That isn’t a coldwellbanker.com link. It will still post, but the CB link is the one to use.</div></div>
-      <div class="f-row"><span class="ft-cap">When</span>
-        <div class="f-slots">
-          <label class="f-slot"><input type="radio" name="mode" value="fixed" checked><span>Set date &amp; time<small>You choose exactly when</small></span></label>
-          <label class="f-slot"><input type="radio" name="mode" value="flex"><span>Sitter picks the time<small>You give the days and a window</small></span></label>
-        </div></div>
-      <div id="p-flex" hidden>
-        <div class="f-row"><label class="ft-cap" for="p-wk">Week</label><select class="f-input" id="p-wk">${wkOpts}</select></div>
-        <div class="f-row"><span class="ft-cap">Days it can run <em>(weekdays work for twilight open houses)</em></span><div class="f-days" id="p-days"></div></div>
-        <div class="f-grid2 f-row">
-          <div><label class="ft-cap" for="p-ws">Earliest start</label><input class="f-input" id="p-ws" type="time" name="wstart" value="11:00" step="900"></div>
-          <div><label class="ft-cap" for="p-we">Latest end</label><input class="f-input" id="p-we" type="time" name="wend" value="17:00" step="900"></div>
-        </div>
-        <div class="f-help">The agent who claims it picks the day and at least 2 hours inside this window.</div>
-      </div>
-      <div class="f-grid f-row" id="p-fixed">
-        <div class="f-date"><label class="ft-cap" for="p-date">Date</label><input class="f-input" id="p-date" type="date" name="date" value="${sat}" min="${iso(today0())}"></div>
-        <div><label class="ft-cap" for="p-start">Start</label><input class="f-input" id="p-start" type="time" name="start" value="13:00" step="900"></div>
-        <div><label class="ft-cap" for="p-end">End</label><input class="f-input" id="p-end" type="time" name="end" value="15:00" step="900"></div>
-      </div>
-      <div class="f-row"><label class="ft-cap" for="p-photo">Photo link <em>(optional)</em></label><input class="f-input" id="p-photo" name="photo" placeholder="Right-click the main listing photo → Copy image address" inputmode="url">
-        <div class="f-preview" id="p-prev" hidden></div></div>
-      <div class="f-actions"><button class="btn-secondary btn-sm" type="button" data-act="cancel">Cancel</button><button class="btn-primary btn-sm" type="submit">Post it</button></div>
-    </form>`, fd => {
-      const address = fd.get('address').trim(), link = normUrl(fd.get('link')), photo = normUrl(fd.get('photo'));
-      if (!address) return 'Add the property address.';
-      if (!link) return 'Add the open house link so sitters can see the listing.';
-      let when;
-      if (fd.get('mode') === 'flex'){
-        const days = fd.getAll('day').sort(), ws = fd.get('wstart'), we = fd.get('wend');
-        if (!days.length) return 'Check at least one day it can run.';
-        if (!ws || !we) return 'Add the earliest start and latest end.';
-        if (toMin(we) - toMin(ws) < 120) return 'Open houses run at least 2 hours, so the window needs to be at least 2 hours.';
-        when = { flex:true, days, winStart:ws, winEnd:we, date:days[0], start:null, end:null };
-      } else {
-        const date = fd.get('date'), start = fd.get('start'), end = fd.get('end');
-        if (!date) return 'Pick a date.';
-        if (parse(date) < today0()) return 'That date has already passed.';
-        if (!start || !end) return 'Add a start and end time.';
-        if (end <= start) return 'End time needs to be after the start time.';
-        when = { date, start, end };
+    // Render Map Price Pins (one pin per unique property address)
+    markerLayer.clearLayers();
+    markerByAddr.clear();
+    const bounds = [];
+    groups.forEach(group => {
+      const o = group.primary;
+      const key = group.key;
+      let lat = o.lat, lng = o.lng;
+      if (lat == null || lng == null){
+        if (geoCache[key]){ lat = geoCache[key].lat; lng = geoCache[key].lng; }
+        else {
+          const fb = fallbackCoord(o.address || o.id);
+          lat = fb.lat; lng = fb.lng;
+          geocodeAddress(o.address).then(c => { if (c) render(); });
+        }
       }
-      const s = satOf(parse(when.date)), jumped = iso(s) !== iso(viewSat);
-      if (jumped){ viewSat = s; loadedWeek = API ? null : loadedWeek; }
-      commit('post', { week: iso(s), opp: { address, link, photo, ...when } },
-        () => state.opps.push({ id:uid(), week: iso(s), address, link, photo, ...when, agent:{...state.me}, claimedBy:null }),
-        () => toast(jumped ? `Posted. Jumped to the ${weekLabel(s).replace('Week','week')}.` : 'Posted. It’s live for every agent.'));
+      const multiTag = group.sessions.length > 1 ? '<span class="pin-multi">' + group.sessions.length + '</span>' : '';
+      const icon = L.divIcon({
+        className: 'hp-pin-wrap',
+        html: '<div class="hp-pin' + (key === selectedAddrKey ? ' active' : '') + '">' + esc(fmtPriceShort(o.price)) + multiTag + '</div>',
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+        popupAnchor: [0, -30]
+      });
+      const m = L.marker([lat, lng], { icon }).addTo(markerLayer);
+      m.bindPopup(buildPopupHtml(group), { maxWidth: 270, closeButton: true });
+      m.on('click', () => { selectedAddrKey = key; updatePinStyles(); });
+      markerByAddr.set(key, m);
+      bounds.push([lat, lng]);
     });
-    const wkSel = $('#p-wk'), daysBox = $('#p-days');
-    const drawDays = () => {
-      const s = parse(wkSel.value);
-      // Sat and Sun start checked; weekdays are opt-in (twilight).
-      daysBox.innerHTML = weekDays(s).map(d => { const gone = d < today0(), wkend = d.getDay() === 0 || d.getDay() === 6;
-        return `<label class="f-day"><input type="checkbox" name="day" value="${iso(d)}" ${gone ? 'disabled' : wkend ? 'checked' : ''}><span>${DOW[d.getDay()].slice(0,3)}<small>${shortDate(d)}</small></span></label>`; }).join('');
-    };
-    wkSel.addEventListener('change', drawDays); drawDays();
-    document.querySelectorAll('#m-body input[name=mode]').forEach(r => r.addEventListener('change', () => {
-      const flex = document.querySelector('#m-body input[name=mode]:checked').value === 'flex';
-      $('#p-fixed').hidden = flex; $('#p-flex').hidden = !flex;
-    }));
-    const lk = $('#p-link'), tip = $('#p-link-tip');
-    lk.addEventListener('change', () => { const u = lk.value.trim(); tip.hidden = !u || /coldwellbanker\.com/i.test(u); });
-    const ph = $('#p-photo'), prev = $('#p-prev');
-    ph.addEventListener('change', () => {
-      const u = normUrl(ph.value);
-      if (!u){ prev.hidden = true; prev.innerHTML = ''; return; }
-      prev.hidden = false; prev.innerHTML = `<img alt="Photo preview" src="${esc(u)}">`;
-      prev.querySelector('img').onerror = () => { prev.innerHTML = '<div class="f-help" style="padding:10px">That link didn’t load as an image. It will show “No photo” on the card.</div>'; };
+
+    if (bounds.length && !selectedAddrKey){
+      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+    }
+    setViewMode(viewMode);
+  }
+
+  // Modal helpers
+  let onModalSubmit = null;
+  function openModal(title, bodyHtml, onSubmit){
+    $('#m-title').textContent = title;
+    $('#m-body').innerHTML = bodyHtml;
+    onModalSubmit = onSubmit || null;
+    $('#ov').classList.add('open');
+  }
+  function closeModal(){ $('#ov').classList.remove('open'); onModalSubmit = null; }
+  $('#m-close').addEventListener('click', closeModal);
+  $('#ov').addEventListener('click', e => { if (e.target === $('#ov')) closeModal(); });
+  $('#m-body').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!onModalSubmit) return;
+    const err = onModalSubmit(new FormData(e.target));
+    const errBox = $('#m-body .f-err');
+    if (err){ errBox.textContent = err; errBox.hidden = false; }
+    else closeModal();
+  });
+
+  function identity(next){
+    const cur = state.me || { name: floorName(), phone: '', email: '' };
+    openModal('Your Agent Info', '<form novalidate>' +
+      '<div class="f-err" hidden></div>' +
+      '<div class="f-row"><label class="ft-cap" for="me-n">Full Name</label><input class="f-input" id="me-n" name="name" value="' + esc(cur.name) + '" placeholder="Jane Smith"></div>' +
+      '<div class="f-row"><label class="ft-cap" for="me-p">Cell Phone</label><input class="f-input" id="me-p" name="phone" value="' + esc(cur.phone) + '" placeholder="412-555-0199"></div>' +
+      '<div class="f-row"><label class="ft-cap" for="me-e">Coldwell Banker Email</label><input class="f-input" id="me-e" name="email" value="' + esc(cur.email) + '" placeholder="name@pittsburghmoves.com"></div>' +
+      '<div class="f-actions"><button class="btn btn-muted" type="button" data-act="cancel">Cancel</button><button class="btn btn-primary" type="submit">Save</button></div>' +
+      '</form>', fd => {
+      const name = fd.get('name').trim(), phone = fd.get('phone').trim(), email = fd.get('email').trim();
+      if (!name) return 'Enter your name.';
+      if (phone.replace(/\D/g,'').length < 10) return 'Enter a 10-digit phone number.';
+      state.me = { name, phone, email };
+      saveMe();
+      render();
+      if (next) setTimeout(next, 20);
+    });
+  }
+  function withMe(fn){ if (state.me) fn(); else identity(fn); }
+
+  function postForm(){
+    const sat = iso(viewSat), todayStr = iso(today0());
+    openModal('Post an Open House', '<form novalidate>' +
+      '<p style="margin-top:0;font-size:13px;color:#6C6C6C">Posting as <strong>' + esc(state.me.name) + '</strong>. Your home goes live on the North Hills map right away.</p>' +
+      '<div class="f-err" hidden></div>' +
+      '<div class="f-row"><label class="ft-cap" for="p-addr">Property Address</label><input class="f-input" id="p-addr" name="address" placeholder="1420 Perry Hwy, Pittsburgh, PA 15237"></div>' +
+      '<div class="f-grid2 f-row">' +
+        '<div><label class="ft-cap" for="p-price">Listing Price</label><input class="f-input" id="p-price" name="price" placeholder="489000" inputmode="numeric"></div>' +
+        '<div><label class="ft-cap" for="p-listed">Date Listed</label><input class="f-input" id="p-listed" type="date" name="dateListed" value="' + todayStr + '"></div>' +
+      '</div>' +
+      '<div class="f-grid3 f-row">' +
+        '<div><label class="ft-cap" for="p-beds">Beds</label><input class="f-input" id="p-beds" name="beds" placeholder="4" inputmode="numeric"></div>' +
+        '<div><label class="ft-cap" for="p-baths">Baths</label><input class="f-input" id="p-baths" name="baths" placeholder="2.5"></div>' +
+        '<div><label class="ft-cap" for="p-sqft">Sq Ft</label><input class="f-input" id="p-sqft" name="sqft" placeholder="2,340"></div>' +
+      '</div>' +
+      '<div class="f-row"><label class="ft-cap" for="p-link">Coldwell Banker Listing URL</label><input class="f-input" id="p-link" name="link" placeholder="https://www.coldwellbanker.com/..." inputmode="url"><div class="f-help">Tapping the map pin sends visitors straight to this Coldwell Banker listing.</div></div>' +
+      '<div class="f-grid3 f-row">' +
+        '<div><label class="ft-cap" for="p-date">Open House Date</label><input class="f-input" id="p-date" type="date" name="date" value="' + sat + '" min="' + todayStr + '"></div>' +
+        '<div><label class="ft-cap" for="p-start">Start</label><input class="f-input" id="p-start" type="time" name="start" value="13:00"></div>' +
+        '<div><label class="ft-cap" for="p-end">End</label><input class="f-input" id="p-end" type="time" name="end" value="15:00"></div>' +
+      '</div>' +
+      '<div class="f-row"><label class="ft-cap" for="p-photo">Listing Photo URL (Optional)</label><input class="f-input" id="p-photo" name="photo" placeholder="Right-click main listing photo -> Copy image address" inputmode="url"></div>' +
+      '<div class="f-actions"><button class="btn btn-muted" type="button" data-act="cancel">Cancel</button><button class="btn btn-primary" type="submit">Post to Map</button></div>' +
+      '</form>', fd => {
+      const address = fd.get('address').trim();
+      const price = parsePriceNum(fd.get('price'));
+      const dateListed = fd.get('dateListed') || '';
+      const beds = fd.get('beds').trim();
+      const baths = fd.get('baths').trim();
+      const sqft = fd.get('sqft').trim();
+      const rawLink = normUrl(fd.get('link'));
+      const link = appendHashMeta(rawLink, { price, dateListed, beds, baths, sqft });
+      const photo = normUrl(fd.get('photo'));
+      const date = fd.get('date'), start = fd.get('start'), end = fd.get('end');
+      if (!address) return 'Enter the property address.';
+      if (!date) return 'Pick the open house date.';
+      if (start && end && end <= start) return 'End time must be after start time.';
+      const targetSat = satOf(parse(date));
+      const jumped = iso(targetSat) !== iso(viewSat);
+      if (jumped){ viewSat = targetSat; loadedWeek = null; }
+      commit('post', {
+        week: iso(targetSat),
+        opp: { address, link, photo, date, start, end, price, dateListed, beds, baths, sqft }
+      }, () => toast(jumped ? 'Posted. Jumped to ' + weekLabel(targetSat) + '.' : 'Open house posted to map.'));
     });
   }
 
-  // ---------- claim ----------
-  function claimFlex(o){
-    const days = o.days.filter(ds => parse(ds) >= today0());
-    const ws = toMin(o.winStart), we = toMin(o.winEnd), defEnd = fromMin(Math.min(ws + 120, we));
-    openModal('Pick your time', `<form novalidate>
-      <div class="confirm-box"><b>${esc(o.address)}</b>${daysText(o.days)} · anytime ${fmtRange(o.winStart, o.winEnd)}<br>Listed by ${esc(o.agent.name)}</div>
-      <p>${esc(o.agent.name)} left the timing to you. Pick the day and at least 2 hours inside their window. First to claim gets it.</p>
-      <div class="f-err" hidden></div>
-      <div class="f-row"><span class="ft-cap">Day</span><div class="f-days">${days.map((ds, i) => { const d = parse(ds);
-        return `<label class="f-day"><input type="radio" name="day" value="${ds}" ${i === 0 ? 'checked' : ''}><span>${DOW[d.getDay()].slice(0,3)}<small>${shortDate(d)}</small></span></label>`; }).join('')}</div></div>
-      <div class="f-grid2 f-row">
-        <div><label class="ft-cap" for="c-start">Start</label><input class="f-input" id="c-start" type="time" name="start" value="${o.winStart}" step="900"></div>
-        <div><label class="ft-cap" for="c-end">End</label><input class="f-input" id="c-end" type="time" name="end" value="${defEnd}" step="900"></div>
-      </div>
-      <div class="f-actions"><button class="btn-secondary btn-sm" type="button" data-act="cancel">Not yet</button><button class="btn-primary btn-sm" type="submit">Claim it</button></div>
-    </form>`, fd => {
-      if (o.claimedBy) return `Too late. ${o.claimedBy.name} claimed it first.`;
-      const day = fd.get('day'), start = fd.get('start'), end = fd.get('end');
-      if (!day) return 'Pick a day.';
-      if (!start || !end) return 'Add a start and end time.';
-      if (end <= start) return 'End time needs to be after the start time.';
-      if (toMin(start) < ws || toMin(end) > we) return `Pick a time between ${fmtRange(o.winStart, o.winEnd)}.`;
-      if (toMin(end) - toMin(start) < 120) return 'Open houses run at least 2 hours. Push the end time out.';
-      commit('claim', { id:o.id, date:day, start, end },
-        () => Object.assign(o, { date:day, start, end, claimedBy:{ ...state.me } }),
-        () => toast(`It’s yours: ${dayShort(day)}, ${fmtRange(start, end)}. Call ${o.agent.name} at ${o.agent.phone}.`));
+  function claimOpp(id){
+    const o = state.opps.find(x => x.id === id);
+    if (!o) return;
+    if (isFlexOpen(o)){
+      const days = (o.days || []).filter(ds => parse(ds) >= today0());
+      const ws = toMin(o.winStart || '09:00'), we = toMin(o.winEnd || '17:00');
+      const defEnd = fromMin(Math.min(ws + 120, we));
+      openModal('Pick Your Open House Time', '<form novalidate>' +
+        '<div class="confirm-box"><b>' + esc(o.address) + '</b>Anytime ' + esc(fmtRange(o.winStart, o.winEnd)) + '<br>Listed by ' + esc(o.agent && o.agent.name) + '</div>' +
+        '<div class="f-err" hidden></div>' +
+        '<div class="f-row"><span class="ft-cap">Day</span><div class="f-days">' +
+          days.map((ds, i) => {
+            const d = parse(ds);
+            return '<label class="f-day"><input type="radio" name="day" value="' + ds + '" ' + (i === 0 ? 'checked' : '') + '><span>' + DOW[d.getDay()].slice(0,3) + ' <small>' + shortDate(d) + '</small></span></label>';
+          }).join('') +
+        '</div></div>' +
+        '<div class="f-grid2 f-row">' +
+          '<div><label class="ft-cap" for="c-start">Start</label><input class="f-input" id="c-start" type="time" name="start" value="' + esc(o.winStart || '12:00') + '" step="900"></div>' +
+          '<div><label class="ft-cap" for="c-end">End</label><input class="f-input" id="c-end" type="time" name="end" value="' + esc(defEnd) + '" step="900"></div>' +
+        '</div>' +
+        '<div class="f-actions"><button class="btn btn-muted" type="button" data-act="cancel">Not yet</button><button class="btn btn-primary" type="submit">Claim It</button></div>' +
+        '</form>', fd => {
+        const day = fd.get('day'), start = fd.get('start'), end = fd.get('end');
+        if (!day) return 'Pick a day.';
+        if (!start || !end) return 'Add a start and end time.';
+        if (end <= start) return 'End time must be after start time.';
+        if (toMin(start) < ws || toMin(end) > we) return 'Pick a time between ' + fmtRange(o.winStart, o.winEnd) + '.';
+        if (toMin(end) - toMin(start) < 120) return 'Open houses run at least 2 hours.';
+        commit('claim', { id: o.id, date: day, start, end }, () => toast('Open house claimed. Call ' + (o.agent && o.agent.name || 'the listing agent') + '.'));
+      });
+      return;
+    }
+    openModal('Claim This Open House?', '<form>' +
+      '<div class="confirm-box"><b>' + esc(o.address) + '</b>' + esc(dayBadgeText(o)) + '<br>Listed by ' + esc(o.agent && o.agent.name) + (o.agent && o.agent.phone ? ' (' + esc(o.agent.phone) + ')' : '') + '</div>' +
+      '<p style="font-size:13px;color:#6C6C6C;margin:0 0 12px">Claiming as <strong>' + esc(state.me.name) + '</strong>. First to claim gets it.</p>' +
+      '<div class="f-actions"><button class="btn btn-muted" type="button" data-act="cancel">Not yet</button><button class="btn btn-primary" type="submit">Claim It</button></div>' +
+      '</form>', () => {
+      commit('claim', { id: o.id }, () => toast('Open house claimed.'));
     });
   }
 
-  function claim(id){
-    const o = state.opps.find(x => x.id === id); if (!o) return;
-    if (isFlexOpen(o)) return claimFlex(o);
-    const d = parse(o.date);
-    openModal('Claim this open house?', `<form>
-      <div class="confirm-box"><b>${esc(o.address)}</b>${DOW[d.getDay()]}, ${MON[d.getMonth()]} ${d.getDate()} · ${fmtRange(o.start,o.end)}<br>Listed by ${esc(o.agent.name)}</div>
-      <p>You’re committing to sit it. ${esc(o.agent.name)} sees your name and phone right away. Call them to get lockbox and sign details.</p>
-      <div class="f-err" hidden></div>
-      <div class="f-actions"><button class="btn-secondary btn-sm" type="button" data-act="cancel">Not yet</button><button class="btn-primary btn-sm" type="submit">Claim it</button></div>
-    </form>`, () => {
-      if (o.claimedBy) return `Too late. ${o.claimedBy.name} claimed it first.`;
-      commit('claim', { id:o.id },
-        () => { o.claimedBy = { ...state.me }; },
-        () => toast(`It’s yours. Call ${o.agent.name} at ${o.agent.phone}.`));
-    });
-  }
-
-  // ---------- availability request ----------
   function reqForm(){
     const wk = iso(viewSat);
     const existing = state.reqs.find(r => r.week === wk && same(r.agent, state.me));
-    const has = s => existing && existing.slots.includes(s) ? 'checked' : '';
-    const grid = `<div class="f-avail f-row">
-      <div></div>${PARTS.map(p => `<div class="h">${p[1]}<small>${p[2]}</small></div>`).join('')}
-      ${weekDays(viewSat).map((d, i) => { const gone = d < today0(), key = WEEK_KEYS[i];
-        return `<div class="d">${DOW[d.getDay()].slice(0,3)}<small>${shortDate(d)}</small></div>` + PARTS.map(p =>
-          `<label class="f-cell" title="${DOW[d.getDay()]} ${p[1]}"><input type="checkbox" name="slot" value="${key}-${p[0]}" aria-label="${DOW[d.getDay()]} ${p[1]}" ${gone ? 'disabled' : has(`${key}-${p[0]}`)}></label>`).join(''); }).join('')}
-    </div>`;
-    openModal(existing ? 'Edit your availability' : 'I’m available', `<form novalidate>
-      <p>Check every block you can cover for the <b>${weekLabel(viewSat).replace('Week','week')}</b>. Listing agents will reach out to <b>${esc(state.me.name)}</b> at ${esc(state.me.phone)}.</p>
-      <div class="f-err" hidden></div>
-      ${grid}
-      <div class="f-actions"><button class="btn-secondary btn-sm" type="button" data-act="cancel">Cancel</button><button class="btn-primary btn-sm" type="submit">${existing ? 'Save changes' : 'Add me'}</button></div>
-    </form>`, fd => {
+    const has = s => existing && existing.slots && existing.slots.includes(s) ? 'checked' : '';
+    const grid = '<div class="f-avail f-row"><div></div>' + PARTS.map(p => '<div class="h">' + p[1] + '<small>' + p[2] + '</small></div>').join('') +
+      weekDays(viewSat).map((d, i) => {
+        const gone = d < today0(), key = WEEK_KEYS[i];
+        return '<div class="d">' + DOW[d.getDay()].slice(0,3) + '<small>' + shortDate(d) + '</small></div>' +
+          PARTS.map(p => '<label class="f-cell"><input type="checkbox" name="slot" value="' + key + '-' + p[0] + '" ' + (gone ? 'disabled' : has(key + '-' + p[0])) + '></label>').join('');
+      }).join('') + '</div>';
+    openModal(existing ? 'Edit Your Availability' : 'I am Available to Sit', '<form novalidate>' +
+      '<p style="margin-top:0;font-size:12px;color:#6C6C6C">Check every block you can cover for <strong>' + esc(weekLabel(viewSat)) + '</strong>. Listing agents will reach out to <strong>' + esc(state.me.name) + '</strong>.</p>' +
+      '<div class="f-err" hidden></div>' + grid +
+      '<div class="f-actions">' +
+        (existing ? '<button class="btn btn-muted" type="button" data-act="del-req">Remove Me</button>' : '') +
+        '<button class="btn btn-muted" type="button" data-act="cancel">Cancel</button>' +
+        '<button class="btn btn-primary" type="submit">Save Availability</button>' +
+      '</div>' +
+      '</form>', fd => {
       const slots = fd.getAll('slot');
-      if (!slots.length) return 'Check at least one block.';
-      commit('avail', { week:wk, slots }, () => {
-        if (existing){ existing.slots = slots; existing.agent = { ...state.me }; }
-        else state.reqs.push({ id:uid(), week:wk, slots, agent:{ ...state.me } });
-      }, () => {
-        const open = state.opps.filter(o => iso(satOf(parse(o.date))) === wk && !o.claimedBy && !isPast(o) && !same(o.agent, state.me)).length;
-        toast(open ? `You’re on the list. ${open} open house${open === 1 ? ' is' : 's are'} still unclaimed above.` : 'You’re on the list.');
-      });
+      if (!slots.length) return 'Check at least one time block.';
+      commit('avail', { week: wk, slots }, () => toast('Availability saved.'));
     });
   }
 
-  // ---------- events ----------
-  // A dead photo link falls back to the "No photo" block.
-  document.addEventListener('error', e => {
-    const img = e.target, box = img.parentNode;
-    if (img.tagName === 'IMG' && box.classList && box.classList.contains('oh-photo')){ box.classList.add('none'); img.remove(); }
-  }, true);
+  function formatSlotsHuman(slots){
+    if (!slots || !slots.length) return 'No blocks listed';
+    const dayMap = { mon:'Mon', tue:'Tue', wed:'Wed', thu:'Thu', fri:'Fri', sat:'Sat', sun:'Sun' };
+    const partMap = { am:'Morning', pm:'Afternoon', tw:'Twilight', eve:'Evening' };
+    return slots.map(s => {
+      const p = String(s).split('-');
+      return (dayMap[p[0]] || p[0]) + ' ' + (partMap[p[1]] || p[1] || '');
+    }).join(' · ');
+  }
+
+  function showSittersModal(){
+    const list = state.reqs || [];
+    let body = '';
+    if (!list.length){
+      body = '<p style="margin-top:0;font-size:13px;color:#6C6C6C">No agents have posted sitter availability for <strong>' + esc(weekLabel(viewSat)) + '</strong> yet.</p>';
+    } else {
+      body = list.map(r => {
+        const ag = r.agent || {};
+        const phoneLink = ag.phone ? '<a href="tel:' + esc(ag.phone.replace(/[^0-9+]/g,'')) + '">' + esc(ag.phone) + '</a>' : '';
+        const emailLink = ag.email ? ' · <a href="mailto:' + esc(ag.email) + '">' + esc(ag.email) + '</a>' : '';
+        return '<div class="sitter-row">' +
+          '<div class="sitter-head"><span>' + esc(ag.name || 'Agent') + '</span></div>' +
+          '<div class="sitter-contact">' + phoneLink + emailLink + '</div>' +
+          '<div class="sitter-slots">' + esc(formatSlotsHuman(r.slots)) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+    body += '<div class="f-actions">' +
+      '<button class="btn btn-muted" type="button" data-act="cancel">Close</button>' +
+      '<button class="btn btn-primary" type="button" data-act="open-req">Add / Edit My Availability</button>' +
+    '</div>';
+    openModal('Agents Available to Sit · ' + weekLabel(viewSat), body);
+  }
+
+  // Event Listeners
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-act]'); if (!b) return;
-    const id = b.dataset.id;
-    switch (b.dataset.act){
-      case 'me': identity(); break;
-      case 'claim': withMe(() => claim(id)); break;
-      case 'release': {
-        const o = state.opps.find(x => x.id === id); if (!o) break;
-        if (!confirm(`Release ${o.address}? It goes back to open for anyone to claim.`)) break;
-        commit('release', { id }, () => {
-          o.claimedBy = null;
-          if (o.flex) Object.assign(o, { date:o.days[0], start:null, end:null });  // back to "sitter picks"
-        }, () => toast('Released. It’s open again.'));
-        break;
+    const actBtn = e.target.closest('[data-act]');
+    if (actBtn){
+      const act = actBtn.dataset.act, id = actBtn.dataset.id;
+      if (act === 'cancel') closeModal();
+      else if (act === 'open-post') withMe(postForm);
+      else if (act === 'open-req'){ closeModal(); withMe(reqForm); }
+      else if (act === 'del-req'){ closeModal(); commit('avail', { week: iso(viewSat), slots: [] }, () => toast('Removed from the sitters list.')); }
+      else if (act === 'toggle-preview'){ showExamplesWhenEmpty = !showExamplesWhenEmpty; selectedAddrKey = null; render(); }
+      else if (act === 'clear-filters'){
+        dayFilter = 'all'; priceFilter = 'all'; statusFilter = 'all'; addrQuery = '';
+        $('#price-filter').value = 'all'; $('#status-filter').value = 'all'; $('#addr-search').value = '';
+        document.querySelectorAll('[data-day]').forEach(x => x.classList.toggle('active', x.dataset.day === 'all'));
+        selectedAddrKey = null; render();
       }
-      case 'remove': {
-        const o = state.opps.find(x => x.id === id); if (!o) break;
-        if (!confirm(`Remove ${o.address} from the board?${o.claimedBy ? ` ${o.claimedBy.name} has claimed it, so let them know.` : ''}`)) break;
-        commit('remove', { id }, () => { state.opps = state.opps.filter(x => x.id !== id); }, () => toast('Listing removed.'));
-        break;
-      }
-      case 'edit-req': withMe(reqForm); break;
-      case 'del-req':
-        // Empty availability = off the list for this week.
-        commit('avail', { slots: [] }, () => { state.reqs = state.reqs.filter(r => r.id !== id); }, () => toast('Removed from the list.'));
-        break;
+      else if (act === 'claim') withMe(() => claimOpp(id));
+      else if (act === 'release'){ if (confirm('Release this open house back to the board?')) commit('release', { id }, () => toast('Released back to open.')); }
+      else if (act === 'remove'){ if (confirm('Remove this listing from the board?')) commit('remove', { id }, () => toast('Listing removed.')); }
+      return;
+    }
+    const card = e.target.closest('.oh-card');
+    if (card && !e.target.closest('a,button')){
+      selectAddress(card.dataset.addrKey, true);
     }
   });
+
+  document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => setViewMode(b.dataset.mode)));
+  $('#toggle-filters').addEventListener('click', () => {
+    const d = $('#filter-drawer');
+    const open = d.hidden;
+    d.hidden = !open;
+    $('#toggle-filters').setAttribute('aria-expanded', String(open));
+    $('#filter-btn-lbl').textContent = open ? 'Hide filters' : 'Show filters';
+  });
+  $('#applied-pill').addEventListener('click', () => {
+    dayFilter = 'all'; priceFilter = 'all'; statusFilter = 'all'; addrQuery = '';
+    $('#price-filter').value = 'all'; $('#status-filter').value = 'all'; $('#addr-search').value = '';
+    document.querySelectorAll('[data-day]').forEach(x => x.classList.toggle('active', x.dataset.day === 'all'));
+    selectedAddrKey = null; render();
+  });
+  document.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
+    dayFilter = b.dataset.day;
+    document.querySelectorAll('[data-day]').forEach(x => x.classList.toggle('active', x === b));
+    selectedAddrKey = null; render();
+  }));
+  $('#price-filter').addEventListener('change', e => { priceFilter = e.target.value; selectedAddrKey = null; render(); });
+  $('#status-filter').addEventListener('change', e => { statusFilter = e.target.value; selectedAddrKey = null; render(); });
+  $('#addr-search').addEventListener('input', e => { addrQuery = e.target.value; selectedAddrKey = null; render(); });
+  $('#addr-search').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && addrQuery.trim()){
+      geocodeAddress(addrQuery.trim()).then(c => { if (c) map.setView([c.lat, c.lng], 14); });
+    }
+  });
+  $('#tile-toggle').addEventListener('click', () => {
+    isSatLayer = !isSatLayer;
+    if (isSatLayer){ map.removeLayer(roadTiles); satTiles.addTo(map); $('#tile-toggle').textContent = 'Road Map'; }
+    else { map.removeLayer(satTiles); roadTiles.addTo(map); $('#tile-toggle').textContent = 'Satellite'; }
+  });
+  $('#zoom-in').addEventListener('click', () => map.zoomIn());
+  $('#zoom-out').addEventListener('click', () => map.zoomOut());
+  $('#me-btn').addEventListener('click', () => identity());
+  $('#sitters-btn').addEventListener('click', showSittersModal);
   $('#post-btn').addEventListener('click', () => withMe(postForm));
   $('#req-btn').addEventListener('click', () => withMe(reqForm));
-  const goWeek = s => { viewSat = s; render(); fetchWeek(); };
-  $('#prev-wk').addEventListener('click', () => goWeek(addDays(viewSat,-7)));
-  $('#next-wk').addEventListener('click', () => goWeek(addDays(viewSat,7)));
-  $('#this-wk').addEventListener('click', () => goWeek(defaultSat()));
-  document.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => {
-    filter = b.dataset.f; document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('active', x === b)); render();
-  }));
-  $('#reset-btn').addEventListener('click', () => {
-    if (!confirm('Reset to the sample data? Anything you posted in this browser is cleared.')) return;
-    state = seed(); viewSat = defaultSat(); save(); render(); toast('Sample data restored.');
-  });
+  $('#prev-wk').addEventListener('click', () => { viewSat = addDays(viewSat, -7); selectedAddrKey = null; render(); fetchWeek(); });
+  $('#next-wk').addEventListener('click', () => { viewSat = addDays(viewSat, 7); selectedAddrKey = null; render(); fetchWeek(); });
+  $('#this-wk').addEventListener('click', () => { viewSat = defaultSat(); selectedAddrKey = null; render(); fetchWeek(); });
+  $('#toggle-preview-btn').addEventListener('click', () => { showExamplesWhenEmpty = !showExamplesWhenEmpty; selectedAddrKey = null; render(); });
+  $('#exit-preview-btn').addEventListener('click', () => { showExamplesWhenEmpty = false; selectedAddrKey = null; render(); });
 
-  if (API){
-    $('#mock-pill').hidden = true; $('#foot-mock').hidden = true; $('#foot-live').hidden = false;
-    fetchWeek();
-    // Keep the board current, but never redraw under an open form.
-    setInterval(() => { if (!document.hidden && !busy && !$('#ov').classList.contains('open')) fetchWeek(); }, 60000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) fetchWeek(); });
-  }
+  fetchWeek();
+  setInterval(() => { if (!document.hidden && !busy && !$('#ov').classList.contains('open')) fetchWeek(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy) fetchWeek(); });
   render();
 })();
 </script>
