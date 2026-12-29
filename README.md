@@ -28,8 +28,9 @@ Nobody edits this site by hand.
 ## How events are displayed
 
 - **Category colors** are picked automatically from the event title:
-  "workshop" → gold · "training / agent development / panel / class" →
-  mid-navy · "meeting / news to use" → slate · everything else → charcoal.
+  marketing workshop → gold · HOME Platform → CB Blue · training → mid-blue ·
+  meeting → slate · everything else → gray. Colors are the `--cat-*` values at
+  the top of `index.html`. No greens (brand rule).
   (Rules live in `scripts/sync_calendar.py`.)
 - **Teams/Zoom links** in the event location or body become a "Join Meeting"
   button.
