@@ -1,7 +1,4 @@
 {
-  "2026-07-06": [
-    { "id": "io-0706-panel", "title": "Agent Panel", "time": "1:00 PM", "category": "TRAINING", "link": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_YzFhYWRjMjctYTNjZi00YmExLWE1YTUtYjY3MTcxOGVkYTQy%40thread.v2/0?context=%7b%22Tid%22%3a%2228743320-645e-4840-8154-b4babd41162c%22%2c%22Oid%22%3a%222cde77d6-8afe-4e8e-9dd9-c06d60de1710%22%7d", "notes": "Monthly agent panel (Teams)." }
-  ],
   "2026-07-07": [
     { "id": "io-0707-news", "title": "News To Use ~ Maximize Your Growth", "time": "12:00 PM", "category": "MEETING", "link": "https://teams.microsoft.com/l/meetup-join/19%3ameeting_ODYwMTgyYmMtYmI5Ny00YjEyLTg3YzEtYTJhYzAzMDUxMTRm%40thread.v2/0?context=%7b%22Tid%22%3a%2228743320-645e-4840-8154-b4babd41162c%22%2c%22Oid%22%3a%22c807ac35-0ed4-4e6d-81ac-a98f9941869f%22%7d", "notes": "Regional leadership conversation (Teams)." },
     { "id": "ws-0707-meta", "title": "Real Growth with Meta and Instagram", "time": "1:00–2:00 PM", "category": "CBR_MARKETING", "link": "https://events.teams.microsoft.com/event/af3714ce-3007-44ed-a65c-53ae7ee33099@28743320-645e-4840-8154-b4babd41162c", "notes": "CBR Marketing Workshop (virtual via Teams). Unlock the power of Meta (Facebook & Instagram) to grow your business — create engaging content, attract leads, showcase listings, and build a strong online presence. Click the link to register (Teams)." }
@@ -212,7 +209,6 @@
   ],
   "2026-09-14": [
     { "id": "io-0914-training-client-dashboard-build-the-c", "title": "Home Platform Training - Client Dashboard * Build the Client Experience", "time": "9:00–9:30 AM", "category": "TRAINING", "link": "https://teams.microsoft.com/meet/273288331895137?p=jOeP1j7GqAfkKfgwjy", "notes": "Office training session on the HOME platform, run by John Perry (Teams)." },
-    { "id": "io-0914-panel", "title": "Agent Panel", "time": "1:00–2:00 PM", "category": "TRAINING", "link": "https://teams.microsoft.com/meet/238737558835899?p=Lg51oNehLFjCSDmkwB", "notes": "Monthly agent panel (Teams)." },
     { "id": "ws-0914-content-with-impact-sold", "title": "Content with Impact the S.O.L.D Method", "time": "1:00–2:00 PM", "category": "CBR_MARKETING", "link": "https://events.teams.microsoft.com/event/17504707-256f-4fbc-93cc-703cc9a9061a@28743320-645e-4840-8154-b4babd41162c", "notes": "CBR Marketing Workshop (virtual via Teams). Create social media content that captures attention, builds your brand, and drives real results. Click the link to register (Teams)." },
     { "id": "hp-0914-pricing-precision-with-cma-and", "title": "Pricing Precision with CMA & Buyer Demand Data", "time": "1:00–1:45 PM", "category": "HOME_PLATFORM", "link": "https://events.teams.microsoft.com/event/4cd3f874-8f27-4f52-9c76-844cb5fd874d@28743320-645e-4840-8154-b4babd41162c", "notes": "HOME Platform live workshop (virtual via Teams). Click Register to sign up." },
     { "id": "hp-0914-marketing-center-tour", "title": "Marketing Center Tour", "time": "4:00–4:45 PM", "category": "HOME_PLATFORM", "link": "https://events.teams.microsoft.com/event/dc2fcfeb-539a-4946-97b0-39d22d1e73aa@28743320-645e-4840-8154-b4babd41162c", "notes": "HOME Platform live workshop (virtual via Teams). Click Register to sign up." }
@@ -440,7 +436,6 @@
   ],
   "2027-01-04": [
     { "id": "hp-0104-getting-started-with-home-plat", "title": "Getting Started with Home Platform", "time": "12:00–12:45 PM", "category": "HOME_PLATFORM", "link": "https://events.teams.microsoft.com/event/4ac5bd38-6898-4f32-ba4c-997f68f0bb3c@28743320-645e-4840-8154-b4babd41162c", "notes": "HOME Platform live workshop (virtual via Teams). Click Register to sign up." },
-    { "id": "io-0104-panel", "title": "Agent Panel", "time": "1:00–2:00 PM", "category": "TRAINING", "link": "https://teams.microsoft.com/meet/238737558835899?p=Lg51oNehLFjCSDmkwB", "notes": "North Hills agent panel, with a Teams option." },
     { "id": "hp-0104-crm-cleanup-build-a-smarter-da", "title": "CRM Cleanup: Build a Smarter Database", "time": "3:00–3:45 PM", "category": "HOME_PLATFORM", "link": "https://events.teams.microsoft.com/event/9994af13-96f6-4174-a586-b0fbd47bd7b8@28743320-645e-4840-8154-b4babd41162c", "notes": "HOME Platform live workshop (virtual via Teams). Click Register to sign up." }
   ],
   "2027-01-05": [
